@@ -84,6 +84,11 @@
   .feedback .mark.ng{color:var(--ng);}
   .feedback .ans-text{font-size:15px; margin:6px 0 2px;}
   .feedback .source{font-size:12px; opacity:.65;}
+  .feedback .fb-link{
+    display:inline-block; margin-top:10px; font-size:15px; font-weight:700;
+    color:var(--lav-dark); background:#f6f1ff; border:2px solid var(--lav);
+    border-radius:999px; padding:9px 18px; text-decoration:none;
+  }
   .feedback .btn{margin-top:12px;}
 
   /* ---------- セリフ（文字での出題） ---------- */
@@ -227,6 +232,7 @@
         <div class="mark" id="fb-mark"></div>
         <p class="ans-text" id="fb-text"></p>
         <p class="source" id="fb-source"></p>
+        <a class="fb-link" id="fb-link" target="_blank" rel="noopener" style="display:none;">▶ 元の配信を見る</a>
         <button class="btn" id="btn-next">次の問題へ</button>
       </div>
     </div>
@@ -297,6 +303,11 @@
           <input type="text" id="ef-source" placeholder="例: 2026-03-25【朝活】いっぱい喋って春になるうつろ">
           <p class="guide">元動画の配信日とタイトルを書くと、問題の最初に「📺 配信日・タイトル」として表示され、ボタンを押してから動画と選択肢が出ます。判定後にも出典として表示されます。</p>
         </div>
+        <div class="field">
+          <label for="ef-link">配信リンク（URL）（任意）</label>
+          <input type="text" id="ef-link" placeholder="例: https://www.youtube.com/watch?v=TEYaZM6J8-Q&t=78s">
+          <p class="guide">元動画のURL（タイムスタンプ付きがおすすめ）を書くと、判定後に「▶ 元の配信を見る」というリンクが表示され、新しいタブで開きます。空欄なら表示されません。</p>
+        </div>
         <button class="btn" id="btn-save-q">保存する</button>
         <button class="btn sub" id="btn-cancel-q">キャンセル</button>
       </div>
@@ -310,7 +321,7 @@
 /* ============================================================
    問題データ
    ------------------------------------------------------------
-   1問 = { censored, original, context, text, choices[4], answer, source }
+   1問 = { censored, original, context, text, choices[4], answer, source, link }
      censored : ピヨピヨで伏せたクリップ（動画ファイルのパス。
                 文字だけの問題では空文字 '' にする）
      original : 伏せなしの元クリップ（答え合わせ用。
@@ -331,6 +342,9 @@
                 導入パネルの先頭へ「📺 配信日・タイトル」として表示
                 され、判定後にも出典として表示される。空文字なら
                 表示しない
+     link     : 元動画のタイムスタンプ付きURL（任意）。判定後に
+                「▶ 元の配信を見る」リンクとして表示され、新しい
+                タブで開く。空文字なら表示しない
    問題を増やすときは、この配列に要素を足すだけです。
    タイトル画面の「問題を編集する」からも編集でき、編集内容は
    localStorage に保存されて、次回からはそちらが出題プールになります。
@@ -364,7 +378,8 @@ const QUESTIONS = [
       'ハリセン'
     ],
     answer: 0,
-    source: '2024-11-25【縦型雑談】わたくしが縦になるところ一時間だけ見てて【デビュー3日目】'
+    source: '2024-11-25【縦型雑談】わたくしが縦になるところ一時間だけ見てて【デビュー3日目】',
+    link: 'https://www.youtube.com/watch?v=daJOVTvdik4&t=885s'
   },
   {
     censored: 'clips/q03_c.mp4',
@@ -378,7 +393,8 @@ const QUESTIONS = [
       'スピーカー'
     ],
     answer: 0,
-    source: '2024-11-22【初配信】みなさま、氷室うつろが来ましたよ。'
+    source: '2024-11-22【初配信】みなさま、氷室うつろが来ましたよ。',
+    link: 'https://www.youtube.com/watch?v=8ltNOnjUi60&t=315s'
   },
   {
     censored: 'clips/q04_c.mp4',
@@ -392,7 +408,8 @@ const QUESTIONS = [
       '天然'
     ],
     answer: 0,
-    source: '2024-11-22【初配信】みなさま、氷室うつろが来ましたよ。'
+    source: '2024-11-22【初配信】みなさま、氷室うつろが来ましたよ。',
+    link: 'https://www.youtube.com/watch?v=8ltNOnjUi60&t=435s'
   },
   {
     censored: 'clips/q05_c.mp4',
@@ -406,7 +423,8 @@ const QUESTIONS = [
       '100位'
     ],
     answer: 0,
-    source: '2024-11-22【初配信】みなさま、氷室うつろが来ましたよ。'
+    source: '2024-11-22【初配信】みなさま、氷室うつろが来ましたよ。',
+    link: 'https://www.youtube.com/watch?v=8ltNOnjUi60&t=1075s'
   },
   {
     censored: 'clips/q06_c.mp4',
@@ -420,7 +438,38 @@ const QUESTIONS = [
       '小麦粉'
     ],
     answer: 0,
-    source: '2024-11-22【初配信】みなさま、氷室うつろが来ましたよ。'
+    source: '2024-11-22【初配信】みなさま、氷室うつろが来ましたよ。',
+    link: 'https://www.youtube.com/watch?v=8ltNOnjUi60&t=2500s'
+  },
+  {
+    censored: 'clips/q08_c.mp4',
+    original: 'clips/q08_o.mp4',
+    context: 'ミスドに来たうつろ。今流行りの「もっちゅりん」が運ばれてくる場面に遭遇し、1番乗りだと思ってカウンターへ。\n一番上の棚を見て、自分の好みの話に。',
+    text: '私さ、ミスタードーナツでは一番ピヨピヨが好きなんだよ。ピヨピヨが好きなの、歯応えがあってさ',
+    choices: [
+      'ハニーチュロ',
+      'ポンデリング',
+      'オールドファッション',
+      'フレンチクルーラー'
+    ],
+    answer: 0,
+    source: '2026-06-22 もっちゅりんを舐めてたせいで地獄に堕ちるVTuber',
+    link: 'https://www.youtube.com/watch?v=TEYaZM6J8-Q&t=78s'
+  },
+  {
+    censored: 'clips/q07_c.mp4',
+    original: 'clips/q07_o.mp4',
+    context: '早朝に家を締め出され、管理会社にも繋がらず、スマホの電池は残り2%。\n鍵屋に連絡すると、特殊な器具が必要な鍵で、出張費・早朝費・基本料金と料金がどんどん積み上がっていき…。\nうつろが「皆さんいくらだと思う？」と予想を募った。',
+    text: 'はい、というわけで正解ピヨピヨ',
+    choices: [
+      '6万8000円',
+      '3万円',
+      '1万5000円',
+      '10万円'
+    ],
+    answer: 0,
+    source: '2026-03-25【朝活】いっぱい喋って春になるうつろ',
+    link: 'https://www.youtube.com/watch?v=pDFL2QCa0W0&t=341s'
   }
 ];
 
@@ -460,7 +509,8 @@ function sanitizeQuestion(q){
     text: q.text == null ? '' : String(q.text),
     choices: choices,
     answer: ans,
-    source: String(q.source || '')
+    source: String(q.source || ''),
+    link: String(q.link || '')
   };
 }
 
@@ -722,6 +772,15 @@ function revealJudgment(){
   $('fb-mark').className = 'mark ' + (correct ? 'ok' : 'ng');
   $('fb-text').textContent = '正解は「' + shownChoices[shownAnswer] + '」でした';
   $('fb-source').textContent = q.source ? '出典：' + q.source : '';
+  /* 配信リンクがある問題だけ、判定後に「元の配信を見る」を出す */
+  const fbLink = $('fb-link');
+  if (q.link){
+    fbLink.href = q.link;
+    fbLink.style.display = 'inline-block';
+  } else {
+    fbLink.style.display = 'none';
+    fbLink.removeAttribute('href');
+  }
   $('btn-next').textContent = (current + 1 < gameQuestions.length) ? '次の問題へ' : '結果を見る';
   fb.style.display = 'block';
 
@@ -801,7 +860,7 @@ function renderEditList(){
 function openForm(i){
   editingIndex = i;
   const q = i >= 0 ? activePool[i]
-    : { censored: '', original: '', context: '', text: '', choices: ['', '', '', ''], answer: 0, source: '' };
+    : { censored: '', original: '', context: '', text: '', choices: ['', '', '', ''], answer: 0, source: '', link: '' };
   $('ef-censored').value = q.censored;
   $('ef-original').value = q.original;
   $('ef-context').value = q.context || '';
@@ -811,6 +870,7 @@ function openForm(i){
     r.checked = parseInt(r.value, 10) === q.answer;
   });
   $('ef-source').value = q.source;
+  $('ef-link').value = q.link || '';
   $('edit-form-title').textContent = i >= 0 ? '問題を編集' : '問題を追加';
   $('edit-list-view').style.display = 'none';
   $('edit-form-view').style.display = 'block';
@@ -831,7 +891,8 @@ function collectForm(){
     text: $('ef-text').value,
     choices: [0, 1, 2, 3].map(n => $('ef-c' + n).value),
     answer: ansEl ? parseInt(ansEl.value, 10) : 0,
-    source: $('ef-source').value
+    source: $('ef-source').value,
+    link: $('ef-link').value
   });
 }
 
