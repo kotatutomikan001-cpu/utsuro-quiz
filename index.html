@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>うつろクイズ｜この時なんて言った？</title>
+<title>うつろクイズ｜この時、うつろは何と言った？</title>
 <style>
   :root{
     --lav:#b9a7e6; --lav-deep:#8f76d1; --lav-dark:#6a4fb3;
@@ -103,6 +103,16 @@
   .speech .piyo.filled{background:#e2f6ea; color:#1e6b3e;}
   .speech-hint{font-size:12px; text-align:center; opacity:.65; margin:8px 0 0;}
 
+  /* ---------- 導入（これまでの流れ） ---------- */
+  .context-panel{
+    background:#fff8ec; border:2px solid var(--pink); border-radius:16px;
+    padding:14px 15px;
+  }
+  .context-title{font-weight:800; font-size:15px; margin:0 0 8px; color:var(--lav-dark);}
+  .context-body{white-space:pre-wrap; font-size:15px; line-height:1.8; margin:0 0 14px;}
+  .context-source{white-space:pre-wrap; font-size:15px; line-height:1.7; margin:0 0 14px; font-weight:700;}
+  .context-sec + .context-sec{border-top:1px dashed var(--pink); padding-top:12px;}
+
   /* ---------- 編集画面 ---------- */
   .edit-card{
     background:var(--card); border-radius:20px; padding:20px 16px;
@@ -161,12 +171,12 @@
   <!-- ===== タイトル画面 ===== -->
   <section id="scr-title" class="screen active">
     <div class="title-card">
-      <div class="title-emoji">🐣</div>
+      <div class="title-emoji">🐥</div>
       <h1>うつろクイズ</h1>
-      <p class="subtitle">この時、なんて言った？</p>
+      <p class="subtitle">この時、うつろは何と言った？</p>
       <div class="howto">
         🎧 配信の切り抜きを再生します<br>
-        🐣 一部が「ピヨピヨ」で伏せられています<br>
+        🐥 一部が「ピヨピヨ」で伏せられています<br>
         💬 文字で出題される問題もあります<br>
         ❓ 伏せられた部分を四択から当ててください<br>
         🏆 全10問、正解数で称号が変わります
@@ -185,7 +195,18 @@
     </div>
     <div class="progress"><div id="q-progress"></div></div>
     <div class="q-card">
-      <p class="q-prompt">🐣 この時、なんて言った？</p>
+      <p class="q-prompt">🐥 この時、うつろは何と言った？</p>
+      <div class="context-panel" id="q-context" style="display:none;">
+        <div class="context-sec" id="q-context-source-wrap" style="display:none;">
+          <p class="context-title">📺 配信日・タイトル</p>
+          <p class="context-source" id="q-context-source"></p>
+        </div>
+        <div class="context-sec" id="q-context-flow-wrap" style="display:none;">
+          <p class="context-title">📖 これまでの流れ</p>
+          <p class="context-body" id="q-context-body"></p>
+        </div>
+        <button class="btn" id="btn-context-go">▶ 動画を見る</button>
+      </div>
       <div class="video-box" id="video-box">
         <video id="q-video" playsinline preload="metadata"></video>
         <div class="media-missing" id="media-missing">
@@ -255,6 +276,11 @@
           <input type="text" id="ef-original" placeholder="clips/q01_o.mp4">
         </div>
         <div class="field">
+          <label for="ef-context">導入（直前の会話・状況）（任意）</label>
+          <textarea id="ef-context" rows="3" placeholder="ロックマン4をプレイ中。&#10;うつろ：やりたいよ、たぶん"></textarea>
+          <p class="guide">動画の直前にあった会話や状況を書くと、問題の最初に「これまでの流れ」として表示され、ボタンを押してから動画と選択肢が出ます。改行できます。空欄ならこの欄は表示されません（出典だけ入力した場合も、導入パネルは出ます）。</p>
+        </div>
+        <div class="field">
           <label for="ef-text">問題文（任意）</label>
           <textarea id="ef-text" rows="3" placeholder="今日はピヨピヨするよー！"></textarea>
           <p class="guide">セリフ全文を書き、伏せる部分は「ピヨピヨ」と書いてください。動画がある問題では字幕のように動画の下に表示され、動画が無い問題ではこの文章がそのまま問題になります。</p>
@@ -267,8 +293,9 @@
           <div class="choice-row"><input type="radio" name="ef-answer" value="3"><input type="text" id="ef-c3" placeholder="選択肢4"></div>
         </div>
         <div class="field">
-          <label for="ef-source">出典（任意）</label>
-          <input type="text" id="ef-source" placeholder="配信名・日付など">
+          <label for="ef-source">出典（配信日とタイトル）（任意）</label>
+          <input type="text" id="ef-source" placeholder="例: 2026-03-25【朝活】いっぱい喋って春になるうつろ">
+          <p class="guide">元動画の配信日とタイトルを書くと、問題の最初に「📺 配信日・タイトル」として表示され、ボタンを押してから動画と選択肢が出ます。判定後にも出典として表示されます。</p>
         </div>
         <button class="btn" id="btn-save-q">保存する</button>
         <button class="btn sub" id="btn-cancel-q">キャンセル</button>
@@ -283,18 +310,27 @@
 /* ============================================================
    問題データ
    ------------------------------------------------------------
-   1問 = { censored, original, text, choices[4], answer, source }
+   1問 = { censored, original, context, text, choices[4], answer, source }
      censored : ピヨピヨで伏せたクリップ（動画ファイルのパス。
                 文字だけの問題では空文字 '' にする）
      original : 伏せなしの元クリップ（答え合わせ用。
                 文字だけの問題では空文字 '' にする）
+     context  : 導入テキスト（任意）。その動画の直前にあった会話や
+                状況を文字で示す。問題開始時に「これまでの流れ」として
+                表示され、「▶ 動画を見る」ボタンを押すと動画と選択肢が
+                出る。改行を含む複数行テキスト可（'\n' で改行）。
+                空文字ならこの欄は表示されない（出典だけでも導入
+                パネルは出る。出典も導入も空なら従来通りすぐ出題される）
      text     : セリフ全文（任意）。伏せる部分は「ピヨピヨ」と書く
                 （例: text: '今日はピヨピヨするよー！'）
                 動画がある問題では字幕のように動画の下に表示され、
                 動画が無い問題ではこの文章がそのまま問題になります。
      choices  : 四択の文字列（4つ）
      answer   : 正解のインデックス（0〜3）
-     source   : 配信名や日付（任意。空文字なら表示しない）
+     source   : 出典＝元動画の配信日とタイトル（任意）。問題開始時に
+                導入パネルの先頭へ「📺 配信日・タイトル」として表示
+                され、判定後にも出典として表示される。空文字なら
+                表示しない
    問題を増やすときは、この配列に要素を足すだけです。
    タイトル画面の「問題を編集する」からも編集でき、編集内容は
    localStorage に保存されて、次回からはそちらが出題プールになります。
@@ -305,6 +341,7 @@ const QUESTIONS = [
   {
     censored: 'clips/q01_c.mp4',
     original: 'clips/q01_o.mp4',
+    context: 'ロックマン4をプレイ中。\nうつろ：やりたいよ、たぶん\n（コメントにツッコまれて）\nうつろ：いや、だから何言ってる？　だってまじ、真面目に',
     text: 'これでさ、これでさ、やったら、ピヨピヨ',
     choices: [
       'ロックマンの方がエッチだってことでいいね？',
@@ -349,6 +386,7 @@ function sanitizeQuestion(q){
   return {
     censored: String(q.censored || '').trim(),
     original: String(q.original || '').trim(),
+    context: q.context == null ? '' : String(q.context),
     text: q.text == null ? '' : String(q.text),
     choices: choices,
     answer: ans,
@@ -394,6 +432,9 @@ let phase = 'asking';     // asking → revealing（答え合わせの表示中�
 let pickedIdx = -1;       // プレイヤーが選んだ選択肢
 let revealTimer = null;   // 文字問題で完成文を見せてから判定までのタイマー
 let textRevealPending = false; // 文字問題の完成文を表示して判定待ちの状態か
+let contextPending = false; // 導入パネルを表示中で、まだ出題に進んでいないか
+let curHasVideo = false;  // 現在の問題に動画があるか
+let curHasText = false;   // 現在の問題にセリフ表示があるか
 
 function show(name){
   Object.values(screens).forEach(s => s.classList.remove('active'));
@@ -431,6 +472,15 @@ function renderBubble(el, text, fill){
   });
 }
 
+/* 問題の本体（動画・セリフ・選択肢）の表示/非表示を切り替える。
+   導入パネル表示中は本体を隠し、ボタンで進んだら出すために使う */
+function applyBodyVisibility(v){
+  $('video-box').style.display = v && curHasVideo ? 'block' : 'none';
+  $('play-row').style.display = v && curHasVideo ? 'flex' : 'none';
+  $('q-text-wrap').style.display = v && curHasText ? 'block' : 'none';
+  $('choices').style.display = v ? '' : 'none';
+}
+
 function startGame(){
   if (!activePool.length){
     alert('問題がありません。「問題を編集する」から追加してください。');
@@ -459,6 +509,7 @@ function loadQuestion(){
   /* 動画（伏せ版）をセット。ファイルが無い場合は案内を表示。
      動画パスが空の問題（文字だけの問題）では動画エリア自体を出さない */
   const hasVideo = !!q.censored;
+  curHasVideo = hasVideo;
   $('video-box').style.display = hasVideo ? 'block' : 'none';
   $('play-row').style.display = hasVideo ? 'flex' : 'none';
   if (hasVideo){
@@ -479,6 +530,7 @@ function loadQuestion(){
 
   /* セリフ（文字）を吹き出しで表示。動画がある問題では字幕的な位置づけ */
   const hasText = !!(q.text && q.text.trim());
+  curHasText = hasText;
   if (revealTimer){ clearTimeout(revealTimer); revealTimer = null; }
   textRevealPending = false;
   $('q-text-hint').style.display = 'none';
@@ -506,6 +558,25 @@ function loadQuestion(){
     b.addEventListener('click', () => answer(i));
     box.appendChild(b);
   });
+
+  /* 出典（配信日・タイトル）または導入テキストがある問題は、まず導入パネル
+     だけを見せ、ボタンを押してから動画と選択肢を出す。
+     パネル内は「📺 配信日・タイトル」→「📖 これまでの流れ」の順 */
+  const hasSource = !!(q.source && q.source.trim());
+  const hasContext = !!(q.context && q.context.trim());
+  contextPending = hasSource || hasContext;
+  if (contextPending){
+    $('q-context-source-wrap').style.display = hasSource ? 'block' : 'none';
+    if (hasSource) $('q-context-source').textContent = q.source;
+    $('q-context-flow-wrap').style.display = hasContext ? 'block' : 'none';
+    if (hasContext) $('q-context-body').textContent = q.context;
+    $('btn-context-go').textContent = hasVideo ? '▶ 動画を見る' : '▶ 問題を見る';
+    $('q-context').style.display = 'block';
+    applyBodyVisibility(false);
+  } else {
+    $('q-context').style.display = 'none';
+    applyBodyVisibility(true);
+  }
 }
 
 function answer(idx){
@@ -660,9 +731,10 @@ function renderEditList(){
 function openForm(i){
   editingIndex = i;
   const q = i >= 0 ? activePool[i]
-    : { censored: '', original: '', text: '', choices: ['', '', '', ''], answer: 0, source: '' };
+    : { censored: '', original: '', context: '', text: '', choices: ['', '', '', ''], answer: 0, source: '' };
   $('ef-censored').value = q.censored;
   $('ef-original').value = q.original;
+  $('ef-context').value = q.context || '';
   $('ef-text').value = q.text;
   [0, 1, 2, 3].forEach(n => { $('ef-c' + n).value = q.choices[n] || ''; });
   document.querySelectorAll('input[name="ef-answer"]').forEach(r => {
@@ -685,6 +757,7 @@ function collectForm(){
   return sanitizeQuestion({
     censored: $('ef-censored').value,
     original: $('ef-original').value,
+    context: $('ef-context').value,
     text: $('ef-text').value,
     choices: [0, 1, 2, 3].map(n => $('ef-c' + n).value),
     answer: ansEl ? parseInt(ansEl.value, 10) : 0,
@@ -712,6 +785,19 @@ $('btn-replay').addEventListener('click', () => {
   video.currentTime = 0;
   const p = video.play();
   if (p) p.catch(() => {});
+});
+
+/* 導入パネルのボタン：本体を表示して出題開始（動画はこのタイミングで再生開始） */
+$('btn-context-go').addEventListener('click', () => {
+  if (!contextPending) return;
+  contextPending = false;
+  $('q-context').style.display = 'none';
+  applyBodyVisibility(true);
+  if (curHasVideo){
+    video.currentTime = 0;
+    const p = video.play();
+    if (p) p.catch(() => {});
+  }
 });
 
 /* 文字問題で完成文を表示している間は、吹き出しタップで待ち時間をスキップ */
