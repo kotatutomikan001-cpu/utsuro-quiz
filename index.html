@@ -29,7 +29,7 @@
     text-align:center; box-shadow:0 10px 30px rgba(106,79,179,.25);
     border:3px solid var(--lav); margin-top:6vh;
   }
-  .title-emoji{font-size:52px; line-height:1;}
+  .title-emoji{font-size:52px; line-height:1; cursor:pointer; -webkit-user-select:none; user-select:none;}
   h1{font-size:30px; margin:14px 0 4px; color:var(--lav-dark); letter-spacing:.04em;}
   .subtitle{font-size:15px; color:var(--ink); opacity:.85; margin:0 0 6px;}
   .howto{
@@ -193,7 +193,7 @@
   <!-- ===== タイトル画面 ===== -->
   <section id="scr-title" class="screen active">
     <div class="title-card">
-      <div class="title-emoji">🐥</div>
+      <div class="title-emoji" id="title-chick">🐥</div>
       <h1>うつろクイズ</h1>
       <p class="subtitle">この時、うつろは何と言った？</p>
       <div class="howto">
@@ -205,7 +205,6 @@
       </div>
       <p class="audio-note">🎬 動画で出題するクイズです。音声が流れますので、音量をオンにしてお楽しみください</p>
       <button class="btn" id="btn-start">スタート</button>
-      <button class="btn sub" id="btn-edit" style="margin-top:12px;">問題を編集する</button>
       <p class="pool-note" id="pool-note"></p>
     </div>
   </section>
@@ -752,7 +751,7 @@ function applyBodyVisibility(v){
 
 function startGame(){
   if (!activePool.length){
-    alert('問題がありません。「問題を編集する」から追加してください。');
+    alert('問題がありません。タイトル画面のひよこを10回タップすると、問題を編集できます。');
     return;
   }
   ensureAudio();
@@ -1153,10 +1152,25 @@ $('q-text-wrap').addEventListener('click', () => {
 });
 
 /* ---------- 編集画面のイベント ---------- */
-$('btn-edit').addEventListener('click', () => {
+function openEditor(){
   closeForm();
   renderEditList();
   show('edit');
+}
+
+/* 編集画面への入口は隠しコマンド：タイトル画面のひよこを10回タップ。
+   間が2秒以上空いたら数え直し（連続タップだけを数える） */
+let chickTaps = 0;
+let chickTimer = null;
+$('title-chick').addEventListener('click', () => {
+  chickTaps++;
+  if (chickTimer) clearTimeout(chickTimer);
+  chickTimer = setTimeout(() => { chickTaps = 0; }, 2000);
+  if (chickTaps >= 10){
+    chickTaps = 0;
+    if (chickTimer) clearTimeout(chickTimer);
+    openEditor();
+  }
 });
 $('btn-edit-back').addEventListener('click', () => show('title'));
 $('btn-add-q').addEventListener('click', () => openForm(-1));
