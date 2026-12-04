@@ -46,7 +46,6 @@
   .btn:active{transform:translateY(4px); box-shadow:0 2px 0 var(--lav-dark);}
   .btn.sub{background:linear-gradient(180deg,#d9ccf7,#b9a7e6); box-shadow:0 6px 0 #8f76d1; font-size:16px;}
   .btn:disabled{opacity:.45; box-shadow:none; transform:none;}
-  .pool-note{font-size:12px; opacity:.7; margin-top:14px;}
   .audio-note{
     font-size:13.5px; font-weight:700; color:var(--lav-dark); text-align:left;
     background:#fff3f8; border:2px solid var(--pink); border-radius:12px;
@@ -205,7 +204,6 @@
       </div>
       <p class="audio-note">🎬 動画で出題するクイズです。音声が流れますので、音量をオンにしてお楽しみください</p>
       <button class="btn" id="btn-start">スタート</button>
-      <p class="pool-note" id="pool-note"></p>
     </div>
   </section>
 
@@ -627,9 +625,6 @@ function persistPool(){
 
 let activePool = loadPool();
 
-function refreshPoolNote(){
-  $('pool-note').textContent = '現在の問題数：' + activePool.length + '問（1ゲーム ' + Math.min(QUESTIONS_PER_GAME, activePool.length) + '問出題）';
-}
 
 /* ============================================================
    ゲーム本体
@@ -1059,7 +1054,6 @@ function renderEditList(){
       activePool.splice(i, 1);
       persistPool();
       renderEditList();
-      refreshPoolNote();
     });
     row.appendChild(desc);
     row.appendChild(eb);
@@ -1182,7 +1176,6 @@ $('btn-save-q').addEventListener('click', () => {
   persistPool();
   closeForm();
   renderEditList();
-  refreshPoolNote();
 });
 $('btn-export').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(activePool, null, 2)], { type: 'application/json' });
@@ -1205,7 +1198,6 @@ $('import-file').addEventListener('change', e => {
       persistPool();
       closeForm();
       renderEditList();
-      refreshPoolNote();
       alert('読み込みました（' + activePool.length + '問）');
     }catch(err){
       alert('読み込みに失敗しました。JSONファイルを確認してください。');
@@ -1220,11 +1212,9 @@ $('btn-reset-pool').addEventListener('click', () => {
   activePool = QUESTIONS.map(sanitizeQuestion).filter(Boolean);
   closeForm();
   renderEditList();
-  refreshPoolNote();
 });
 
 /* タイトル画面に問題プール数を表示 */
-refreshPoolNote();
 </script>
 </body>
 </html>
