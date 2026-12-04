@@ -241,6 +241,7 @@
         <button class="btn sub replay" id="btn-replay">▶ もう一度聞く</button>
         <button class="btn answer-play" id="btn-answer-play">🔊 答え合わせ（元の音声）</button>
       </div>
+      <button class="btn sub" id="btn-skip-answer" style="display:none; margin-top:10px;">⏭ 答えを飛ばして次の問題へ</button>
       <div class="speech-wrap" id="q-text-wrap" style="display:none;">
         <div class="speech" id="q-text"></div>
         <p class="speech-hint" id="q-text-hint" style="display:none;">（タップで判定へ進みます）</p>
@@ -783,6 +784,7 @@ function loadQuestion(){
   ap0.disabled = false;
   ap0.textContent = '🔊 答え合わせ（元の音声）';
   ap0.onclick = null;
+  $('btn-skip-answer').style.display = 'none';
   $('feedback').style.display = 'none';
 
   /* 選択肢は毎回シャッフル（正解の位置が固定だと位置で当てられてしまうため） */
@@ -853,6 +855,11 @@ function answer(idx){
   ap.onclick = null;
   $('btn-replay').disabled = true;
 
+  /* 答え合わせ動画の再生中は「飛ばして次へ」ボタンを出す */
+  const sk = $('btn-skip-answer');
+  sk.textContent = (current + 1 < gameQuestions.length) ? '⏭ 答えを飛ばして次の問題へ' : '⏭ 答えを飛ばして結果へ';
+  sk.style.display = 'block';
+
   video.onended = () => { if (phase === 'revealing') revealJudgment(); };
   video.onerror = null;
   video.src = q.original;
@@ -869,6 +876,7 @@ function answer(idx){
 
 function revealJudgment(){
   phase = 'judged';
+  $('btn-skip-answer').style.display = 'none';
   if (revealTimer){ clearTimeout(revealTimer); revealTimer = null; }
   textRevealPending = false;
   $('q-text-hint').style.display = 'none';
@@ -918,6 +926,24 @@ function revealJudgment(){
   $('btn-replay').disabled = false;
 
   fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* 答え合わせ動画を飛ばす：正誤だけ記録して（効果音も鳴らして）次の問題へ直行する。
+   判定表示は出さないが、結果画面の「今回の問題一覧」には○×が残る */
+function skipAnswer(){
+  if (phase !== 'revealing') return;
+  video.onended = null;
+  video.onerror = null;
+  try{ video.pause(); }catch(e){ /* 止められなくても続行 */ }
+  $('btn-skip-answer').style.display = 'none';
+  const correct = pickedIdx === shownAnswer;
+  if (correct) score++;
+  results[current] = correct;
+  if (correct) playCorrectSound(); else playWrongSound();
+  phase = 'judged';
+  current++;
+  if (current < gameQuestions.length) loadQuestion();
+  else showResult();
 }
 
 /* 一覧の見出し：セリフの先頭を短く使う。無ければ出典、それも無ければ汎用表記 */
@@ -1061,6 +1087,7 @@ $('btn-next').addEventListener('click', () => {
   if (current < gameQuestions.length) loadQuestion();
   else showResult();
 });
+$('btn-skip-answer').addEventListener('click', skipAnswer);
 $('btn-replay').addEventListener('click', () => {
   const q = gameQuestions[current];
   /* 答え合わせ後は伏せ版に戻してから再生 */
