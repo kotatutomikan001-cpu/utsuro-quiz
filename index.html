@@ -47,6 +47,11 @@
   .btn.sub{background:linear-gradient(180deg,#d9ccf7,#b9a7e6); box-shadow:0 6px 0 #8f76d1; font-size:16px;}
   .btn:disabled{opacity:.45; box-shadow:none; transform:none;}
   .pool-note{font-size:12px; opacity:.7; margin-top:14px;}
+  .audio-note{
+    font-size:13.5px; font-weight:700; color:var(--lav-dark); text-align:left;
+    background:#fff3f8; border:2px solid var(--pink); border-radius:12px;
+    padding:10px 12px; margin:0 0 16px; line-height:1.7;
+  }
 
   /* ---------- 問題画面 ---------- */
   .q-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
@@ -84,11 +89,6 @@
   .feedback .mark.ng{color:var(--ng);}
   .feedback .ans-text{font-size:15px; margin:6px 0 2px;}
   .feedback .source{font-size:12px; opacity:.65;}
-  .feedback .fb-link{
-    display:inline-block; margin-top:10px; font-size:15px; font-weight:700;
-    color:var(--lav-dark); background:#f6f1ff; border:2px solid var(--lav);
-    border-radius:999px; padding:9px 18px; text-decoration:none;
-  }
   .feedback .btn{margin-top:12px;}
 
   /* ---------- セリフ（文字での出題） ---------- */
@@ -168,6 +168,23 @@
   .result-title{font-size:26px; font-weight:800; color:var(--lav-dark); margin:4px 0 8px;}
   .result-comment{font-size:14px; line-height:1.8; margin-bottom:22px;}
   .result-card .btn + .btn{margin-top:12px;}
+  .result-list{margin:4px 0 20px; text-align:left;}
+  .result-list-title{font-size:14px; font-weight:800; color:var(--lav-dark); margin:0 0 10px; text-align:center;}
+  .result-item{
+    display:flex; align-items:center; gap:8px; background:#f6f1ff;
+    border:2px solid var(--lav); border-radius:12px; padding:9px 12px; margin-bottom:8px;
+    font-size:13.5px;
+  }
+  .result-item .r-num{font-weight:800; flex:0 0 auto;}
+  .result-item .r-mark{font-weight:800; flex:0 0 auto; font-size:15px;}
+  .result-item .r-mark.ok{color:var(--ok);}
+  .result-item .r-mark.ng{color:var(--ng);}
+  .result-item .r-head{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .result-item .r-link{
+    flex:0 0 auto; font-weight:700; color:var(--lav-dark); text-decoration:none;
+    background:#fff; border:2px solid var(--lav); border-radius:999px;
+    padding:5px 11px; font-size:12.5px;
+  }
 </style>
 </head>
 <body>
@@ -186,6 +203,7 @@
         ❓ 伏せられた部分を四択から当ててください<br>
         🏆 全10問、正解数で称号が変わります
       </div>
+      <p class="audio-note">🎬 動画で出題するクイズです。音声が流れますので、音量をオンにしてお楽しみください</p>
       <button class="btn" id="btn-start">スタート</button>
       <button class="btn sub" id="btn-edit" style="margin-top:12px;">問題を編集する</button>
       <p class="pool-note" id="pool-note"></p>
@@ -232,7 +250,6 @@
         <div class="mark" id="fb-mark"></div>
         <p class="ans-text" id="fb-text"></p>
         <p class="source" id="fb-source"></p>
-        <a class="fb-link" id="fb-link" target="_blank" rel="noopener" style="display:none;">▶ 元の配信を見る</a>
         <button class="btn" id="btn-next">次の問題へ</button>
       </div>
     </div>
@@ -246,6 +263,10 @@
       <p class="result-title-label">あなたの称号は…</p>
       <p class="result-title" id="r-title"></p>
       <p class="result-comment" id="r-comment"></p>
+      <div class="result-list" id="r-list-wrap" style="display:none;">
+        <p class="result-list-title">📋 今回の問題一覧</p>
+        <div id="r-list"></div>
+      </div>
       <button class="btn" id="btn-again">もう一度遊ぶ</button>
       <button class="btn sub" id="btn-home">タイトルに戻る</button>
     </div>
@@ -306,7 +327,7 @@
         <div class="field">
           <label for="ef-link">配信リンク（URL）（任意）</label>
           <input type="text" id="ef-link" placeholder="例: https://www.youtube.com/watch?v=TEYaZM6J8-Q&t=78s">
-          <p class="guide">元動画のURL（タイムスタンプ付きがおすすめ）を書くと、判定後に「▶ 元の配信を見る」というリンクが表示され、新しいタブで開きます。空欄なら表示されません。</p>
+          <p class="guide">元動画のURL（タイムスタンプ付きがおすすめ）を書くと、結果画面の「今回の問題一覧」に「▶ 配信で見る」というリンクが表示され、新しいタブで開きます。空欄なら表示されません。</p>
         </div>
         <button class="btn" id="btn-save-q">保存する</button>
         <button class="btn sub" id="btn-cancel-q">キャンセル</button>
@@ -342,9 +363,9 @@
                 導入パネルの先頭へ「📺 配信日・タイトル」として表示
                 され、判定後にも出典として表示される。空文字なら
                 表示しない
-     link     : 元動画のタイムスタンプ付きURL（任意）。判定後に
-                「▶ 元の配信を見る」リンクとして表示され、新しい
-                タブで開く。空文字なら表示しない
+     link     : 元動画のタイムスタンプ付きURL（任意）。結果画面の
+                「今回の問題一覧」に「▶ 配信で見る」リンクとして
+                表示され、新しいタブで開く。空文字なら表示しない
    問題を増やすときは、この配列に要素を足すだけです。
    タイトル画面の「問題を編集する」からも編集でき、編集内容は
    localStorage に保存されて、次回からはそちらが出題プールになります。
@@ -545,6 +566,7 @@ const video = $('q-video');
 let gameQuestions = [];   // 今回の出題セット
 let current = 0;          // 何問目か（0始まり）
 let score = 0;
+let results = [];         // 各問の正誤（結果画面の一覧用。インデックスは出題順）
 let answered = false;
 let shownChoices = [];    // 表示中の選択肢（シャッフル後）
 let shownAnswer = 0;      // シャッフル後の正解インデックス
@@ -569,6 +591,57 @@ function shuffle(arr){
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+/* ============================================================
+   判定の効果音（WebAudio のシンセ音。外部ファイル不要）
+   AudioContext はユーザーのタップをきっかけに生成・再開する
+   （自動再生制限に引っかからないための通常の作法）
+   ============================================================ */
+let audioCtx = null;
+
+function ensureAudio(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+
+/* 1音分のオシレーターを、柔らかい減衰エンベロープ付きで鳴らす */
+function beep(freq, start, dur, type, vol){
+  const ctx = audioCtx;
+  if (!ctx) return;
+  try{
+    const t0 = ctx.currentTime + start;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.18, t0 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.05);
+  }catch(e){ /* 鳴らせなくてもゲームは続行 */ }
+}
+
+/* 正解：明るい2音のチャイム（ピンポーン） */
+function playCorrectSound(){
+  if (!ensureAudio()) return;
+  beep(1318.51, 0, 0.35, 'sine', 0.2);     /* E6 */
+  beep(1760.00, 0.14, 0.55, 'sine', 0.2);  /* A6 */
+}
+
+/* 不正解：低いブザー（ブブー） */
+function playWrongSound(){
+  if (!ensureAudio()) return;
+  beep(196.00, 0, 0.18, 'square', 0.07);    /* G3 */
+  beep(185.00, 0.22, 0.32, 'square', 0.07); /* F♯3 */
 }
 
 /* セリフを吹き出しに描く。fill が null なら「ピヨピヨ」を伏せ表示、
@@ -606,10 +679,12 @@ function startGame(){
     alert('問題がありません。「問題を編集する」から追加してください。');
     return;
   }
+  ensureAudio();
   const pool = shuffle(activePool);
   gameQuestions = pool.slice(0, Math.min(QUESTIONS_PER_GAME, pool.length));
   current = 0;
   score = 0;
+  results = [];
   show('quiz');
   loadQuestion();
 }
@@ -701,6 +776,7 @@ function loadQuestion(){
 
 function answer(idx){
   if (answered) return;
+  ensureAudio();   /* タップの勢いで AudioContext を用意しておく */
   answered = true;
   pickedIdx = idx;
   phase = 'revealing';
@@ -756,6 +832,8 @@ function revealJudgment(){
   if (q.text && q.text.trim()) renderBubble($('q-text'), q.text, q.choices[q.answer]);
   const correct = pickedIdx === shownAnswer;
   if (correct) score++;
+  results[current] = correct;   /* 結果画面の一覧用に記録 */
+  if (correct) playCorrectSound(); else playWrongSound();
 
   const buttons = $('choices').querySelectorAll('.choice');
   buttons.forEach((b, i) => {
@@ -772,15 +850,7 @@ function revealJudgment(){
   $('fb-mark').className = 'mark ' + (correct ? 'ok' : 'ng');
   $('fb-text').textContent = '正解は「' + shownChoices[shownAnswer] + '」でした';
   $('fb-source').textContent = q.source ? '出典：' + q.source : '';
-  /* 配信リンクがある問題だけ、判定後に「元の配信を見る」を出す */
-  const fbLink = $('fb-link');
-  if (q.link){
-    fbLink.href = q.link;
-    fbLink.style.display = 'inline-block';
-  } else {
-    fbLink.style.display = 'none';
-    fbLink.removeAttribute('href');
-  }
+  /* 配信リンクは判定後には出さず、結果画面の「今回の問題一覧」に集約する */
   $('btn-next').textContent = (current + 1 < gameQuestions.length) ? '次の問題へ' : '結果を見る';
   fb.style.display = 'block';
 
@@ -805,6 +875,14 @@ function revealJudgment(){
   fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+/* 一覧の見出し：セリフの先頭を短く使う。無ければ出典、それも無ければ汎用表記 */
+function questionHeadline(q){
+  let s = (q.text && q.text.trim()) ? q.text.trim() : (q.source || '');
+  s = s.replace(/\s+/g, ' ');
+  if (!s) s = '（問題）';
+  return s.length > 26 ? s.slice(0, 26) + '…' : s;
+}
+
 function showResult(){
   $('r-score').textContent = score;
   $('r-total').textContent = gameQuestions.length;
@@ -812,6 +890,39 @@ function showResult(){
   const t = TITLES.find(t => ratio >= t.min) || TITLES[TITLES.length - 1];
   $('r-title').textContent = t.title;
   $('r-comment').textContent = t.comment;
+
+  /* 今回の問題一覧：番号・○×・見出し・配信リンク（ある問題だけ）を1行ずつ */
+  const list = $('r-list');
+  list.innerHTML = '';
+  gameQuestions.forEach((q, i) => {
+    const row = document.createElement('div');
+    row.className = 'result-item';
+    const num = document.createElement('span');
+    num.className = 'r-num';
+    num.textContent = (i + 1) + '問目';
+    const mark = document.createElement('span');
+    const ok = results[i] === true;
+    mark.className = 'r-mark ' + (ok ? 'ok' : 'ng');
+    mark.textContent = ok ? '○' : '×';
+    const head = document.createElement('span');
+    head.className = 'r-head';
+    head.textContent = questionHeadline(q);
+    row.appendChild(num);
+    row.appendChild(mark);
+    row.appendChild(head);
+    if (q.link){
+      const a = document.createElement('a');
+      a.className = 'r-link';
+      a.href = q.link;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = '▶ 配信で見る';
+      row.appendChild(a);
+    }
+    list.appendChild(row);
+  });
+  $('r-list-wrap').style.display = gameQuestions.length ? 'block' : 'none';
+
   show('result');
 }
 
