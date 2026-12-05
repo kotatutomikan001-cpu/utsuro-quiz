@@ -156,6 +156,13 @@
     flex:1; font-size:13px; line-height:1.5; overflow:hidden;
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
   }
+  .edit-item.off{ opacity:.55; }
+  .q-switch{ flex:0 0 auto; position:relative; display:inline-block; width:46px; height:26px; cursor:pointer; }
+  .q-switch input{ display:none; }
+  .q-switch-track{ position:absolute; inset:0; background:#c9d8e4; border-radius:999px; transition:.2s; }
+  .q-switch-track:before{ content:''; position:absolute; width:20px; height:20px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .q-switch input:checked + .q-switch-track{ background:var(--lav-deep); }
+  .q-switch input:checked + .q-switch-track:before{ transform:translateX(20px); }
   .mini-btn{
     flex:0 0 auto; border:2px solid var(--lav-deep); background:#fff; color:var(--lav-dark);
     font-family:inherit; font-weight:700; font-size:13px; border-radius:999px;
@@ -315,7 +322,7 @@
           <button class="btn sub" id="btn-reset-pool">初期状態に戻す</button>
           <button class="btn sub" id="btn-edit-back">タイトルに戻る</button>
         </div>
-        <p class="guide">編集した内容はこの端末に自動で保存されます。別の端末へ移すときは「JSONを書き出す」でファイルに保存し、移し先で「JSONを読み込む」を使ってください。</p>
+        <p class="guide">編集した内容はこの端末に自動で保存されます。別の端末へ移すときは「JSONを書き出す」でファイルに保存し、移し先で「JSONを読み込む」を使ってください。各問題のスイッチをOFFにすると、その問題は出題されなくなります（タイトル画面の「現在○問」の数にも反映されます）。</p>
       </div>
 
       <!-- 編集フォーム -->
@@ -935,7 +942,8 @@ function sanitizeQuestion(q){
     choices: choices,
     answer: ans,
     source: String(q.source || ''),
-    link: String(q.link || '')
+    link: String(q.link || ''),
+    enabled: q.enabled !== false
   };
 }
 
@@ -960,8 +968,9 @@ let activePool = loadPool();
 function updatePoolNote(){
   const el = document.getElementById('pool-note');
   if (!el) return;
-  const n = Math.min(QUESTIONS_PER_GAME, activePool.length);
-  el.textContent = '現在' + activePool.length + '問からランダムで' + n + '問出題されます';
+  const total = activePool.filter(q => q.enabled !== false).length;
+  const n = Math.min(QUESTIONS_PER_GAME, total);
+  el.textContent = '現在' + total + '問からランダムで' + n + '問出題されます';
 }
 updatePoolNote();
 
@@ -1086,12 +1095,13 @@ function applyBodyVisibility(v){
 }
 
 function startGame(){
-  if (!activePool.length){
-    alert('問題がありません。タイトル画面のひよこを10回タップすると、問題を編集できます。');
+  const enabledPool = activePool.filter(q => q.enabled !== false);
+  if (!enabledPool.length){
+    alert('出題できる問題がありません。タイトル画面のひよこを10回タップして編集画面を開き、問題のスイッチをONにしてください。');
     return;
   }
   ensureAudio();
-  const pool = shuffle(activePool);
+  const pool = shuffle(enabledPool);
   gameQuestions = pool.slice(0, Math.min(QUESTIONS_PER_GAME, pool.length));
   current = 0;
   score = 0;
@@ -1406,10 +1416,25 @@ function renderEditList(){
   }
   activePool.forEach((q, i) => {
     const row = document.createElement('div');
-    row.className = 'edit-item';
+    row.className = 'edit-item' + (q.enabled === false ? ' off' : '');
     const desc = document.createElement('div');
     desc.className = 'desc';
     desc.textContent = '問' + (i + 1) + '：' + (q.text ? q.text : (q.source || q.censored || '（無題）'));
+    const sw = document.createElement('label');
+    sw.className = 'q-switch';
+    sw.title = '出題する／しない';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = q.enabled !== false;
+    cb.addEventListener('change', () => {
+      q.enabled = cb.checked;
+      persistPool();
+      renderEditList();
+    });
+    const track = document.createElement('span');
+    track.className = 'q-switch-track';
+    sw.appendChild(cb);
+    sw.appendChild(track);
     const eb = document.createElement('button');
     eb.className = 'mini-btn';
     eb.textContent = '編集';
@@ -1424,6 +1449,7 @@ function renderEditList(){
       renderEditList();
     });
     row.appendChild(desc);
+    row.appendChild(sw);
     row.appendChild(eb);
     row.appendChild(db);
     box.appendChild(row);
@@ -1593,7 +1619,10 @@ $('btn-preview-load').addEventListener('click', loadEditorPreviews);
 $('btn-cancel-q').addEventListener('click', closeForm);
 $('btn-save-q').addEventListener('click', () => {
   const q = collectForm();
-  if (editingIndex >= 0) activePool[editingIndex] = q;
+  if (editingIndex >= 0){
+    q.enabled = activePool[editingIndex].enabled !== false;
+    activePool[editingIndex] = q;
+  }
   else activePool.push(q);
   persistPool();
   closeForm();
