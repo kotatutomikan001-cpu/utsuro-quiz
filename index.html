@@ -212,13 +212,13 @@
       <h1><img class="title-logo" src="title_logo.png" alt="氷室うつろさんクイズ ～あの日、あの時、あのうつろ～"></h1>
       <p class="subtitle">この時、彼女は何と言った？</p>
       <div class="howto">
-        🎧 配信の切り抜きを再生します<br>
+        配信の切り抜きを再生します<br>
         🐥 一部が「ピヨピヨ」で伏せられています<br>
-        💬 文字でも出題されます<br>
-        ❓ 伏せられた部分を四択から当ててください<br>
-        🏆 全20問、正解数で称号が変わります
+        文字でも出題されます<br>
+        伏せられた部分を四択から当ててください<br>
+        全20問、正解数で称号が変わります
       </div>
-      <p class="audio-note">※音量注意<br>🎬 動画がメインのクイズなので、音声を聴きながらの方がより楽しめます</p>
+      <p class="audio-note">※音量注意<br>動画がメインのクイズなので、音声を聴きながらの方がより楽しめます</p>
       <button class="btn" id="btn-start">スタート</button>
     </div>
   </section>
@@ -234,11 +234,11 @@
       <p class="q-prompt">🐥 この時、彼女は何と言った？</p>
       <div class="context-panel" id="q-context" style="display:none;">
         <div class="context-sec" id="q-context-source-wrap" style="display:none;">
-          <p class="context-title">📺 配信日・タイトル</p>
+          <p class="context-title">配信日・タイトル</p>
           <p class="context-source" id="q-context-source"></p>
         </div>
         <div class="context-sec" id="q-context-flow-wrap" style="display:none;">
-          <p class="context-title">📖 これまでの流れ</p>
+          <p class="context-title">これまでの流れ</p>
           <p class="context-body" id="q-context-body"></p>
         </div>
         <button class="btn" id="btn-context-go">▶ 動画を見る</button>
@@ -246,15 +246,15 @@
       <div class="video-box" id="video-box">
         <video id="q-video" playsinline preload="metadata"></video>
         <div class="media-missing" id="media-missing">
-          📼 クリップがまだ用意されていません<br>
+          クリップがまだ用意されていません<br>
           <span style="font-size:12px;">（サンプル問題です。選択肢だけでも流れを確認できます）</span>
         </div>
       </div>
       <div class="play-row" id="play-row">
         <button class="btn sub replay" id="btn-replay">▶ もう一度聞く</button>
-        <button class="btn answer-play" id="btn-answer-play">🔊 答え合わせ（元の音声）</button>
+        <button class="btn answer-play" id="btn-answer-play">答え合わせ（元の音声）</button>
       </div>
-      <button class="btn sub" id="btn-skip-answer" style="display:none; margin-top:10px;">⏭ 答えを飛ばして次の問題へ</button>
+      <button class="btn sub" id="btn-skip-answer" style="display:none; margin-top:10px;">答えを飛ばして次の問題へ</button>
       <div class="speech-wrap" id="q-text-wrap" style="display:none;">
         <div class="speech" id="q-text"></div>
         <p class="speech-hint" id="q-text-hint" style="display:none;">（タップで判定へ進みます）</p>
@@ -266,21 +266,20 @@
         <p class="source" id="fb-source"></p>
         <button class="btn" id="btn-next">次の問題へ</button>
       </div>
-      <button class="btn sub" id="btn-retire" style="margin-top:14px;">🏳 リタイア（ここまでの結果を見る）</button>
+      <button class="btn sub" id="btn-retire" style="margin-top:14px;">リタイア（ここまでの結果を見る）</button>
     </div>
   </section>
 
   <!-- ===== 結果画面 ===== -->
   <section id="scr-result" class="screen">
     <div class="result-card">
-      <div class="title-emoji">🏆</div>
       <p class="result-score"><span class="big" id="r-score">0</span> / <span id="r-total">20</span> 問正解</p>
       <p class="result-retire" id="r-retire" style="display:none;"></p>
       <p class="result-title-label">あなたの称号は…</p>
       <p class="result-title" id="r-title"></p>
       <p class="result-comment" id="r-comment"></p>
       <div class="result-list" id="r-list-wrap" style="display:none;">
-        <p class="result-list-title">📋 今回の問題一覧</p>
+        <p class="result-list-title">今回の問題一覧</p>
         <div id="r-list"></div>
       </div>
       <button class="btn" id="btn-again">もう一度遊ぶ</button>
@@ -351,7 +350,7 @@
         <div class="field">
           <label for="ef-source">出典（配信日とタイトル）（任意）</label>
           <input type="text" id="ef-source" placeholder="例: 2026-03-25【朝活】いっぱい喋って春になるうつろ">
-          <p class="guide">元動画の配信日とタイトルを書くと、問題の最初に「📺 配信日・タイトル」として表示され、ボタンを押してから動画と選択肢が出ます。判定後にも出典として表示されます。</p>
+          <p class="guide">元動画の配信日とタイトルを書くと、問題の最初に「配信日・タイトル」として表示され、ボタンを押してから動画と選択肢が出ます。判定後にも出典として表示されます。</p>
         </div>
         <div class="field">
           <label for="ef-link">配信リンク（URL）（任意）</label>
@@ -389,7 +388,7 @@
      choices  : 四択の文字列（4つ）
      answer   : 正解のインデックス（0〜3）
      source   : 出典＝元動画の配信日とタイトル（任意）。問題開始時に
-                導入パネルの先頭へ「📺 配信日・タイトル」として表示
+                導入パネルの先頭へ「配信日・タイトル」として表示
                 され、判定後にも出典として表示される。空文字なら
                 表示しない
      link     : 元動画のタイムスタンプ付きURL（任意）。結果画面の
@@ -1038,7 +1037,7 @@ function loadQuestion(){
   const ap0 = $('btn-answer-play');
   ap0.style.display = 'none';
   ap0.disabled = false;
-  ap0.textContent = '🔊 答え合わせ（元の音声）';
+  ap0.textContent = '答え合わせ（元の音声）';
   ap0.onclick = null;
   $('btn-skip-answer').style.display = 'none';
   $('feedback').style.display = 'none';
@@ -1059,7 +1058,7 @@ function loadQuestion(){
 
   /* 出典（配信日・タイトル）または導入テキストがある問題は、まず導入パネル
      だけを見せ、ボタンを押してから動画と選択肢を出す。
-     パネル内は「📺 配信日・タイトル」→「📖 これまでの流れ」の順 */
+     パネル内は「配信日・タイトル」→「これまでの流れ」の順 */
   const hasSource = !!(q.source && q.source.trim());
   const hasContext = !!(q.context && q.context.trim());
   contextPending = hasSource || hasContext;
@@ -1107,13 +1106,13 @@ function answer(idx){
   const ap = $('btn-answer-play');
   ap.style.display = 'block';
   ap.disabled = true;
-  ap.textContent = '📢 答え合わせを再生中…';
+  ap.textContent = '答え合わせを再生中…';
   ap.onclick = null;
   $('btn-replay').disabled = true;
 
   /* 答え合わせ動画の再生中は「飛ばして次へ」ボタンを出す */
   const sk = $('btn-skip-answer');
-  sk.textContent = (current + 1 < gameQuestions.length) ? '⏭ 答えを飛ばして次の問題へ' : '⏭ 答えを飛ばして結果へ';
+  sk.textContent = (current + 1 < gameQuestions.length) ? '答えを飛ばして次の問題へ' : '答えを飛ばして結果へ';
   sk.style.display = 'block';
 
   video.onended = () => { if (phase === 'revealing') revealJudgment(); };
@@ -1155,7 +1154,7 @@ function revealJudgment(){
   $('q-progress').style.width = ((current + 1) / gameQuestions.length * 100) + '%';
 
   const fb = $('feedback');
-  $('fb-mark').textContent = correct ? '⭕ 正解！' : '❌ 残念…';
+  $('fb-mark').textContent = correct ? '正解！' : '残念…';
   $('fb-mark').className = 'mark ' + (correct ? 'ok' : 'ng');
   $('fb-text').textContent = '正解は「' + shownChoices[shownAnswer] + '」でした';
   $('fb-source').textContent = q.source ? '出典：' + q.source : '';
@@ -1166,7 +1165,7 @@ function revealJudgment(){
   /* 判定後は答え合わせ動画をもう一度見られるようにする */
   const ap = $('btn-answer-play');
   ap.disabled = false;
-  ap.textContent = '🔊 答え合わせをもう一度見る';
+  ap.textContent = '答え合わせをもう一度見る';
   ap.onclick = () => {
     video.onerror = null;
     video.style.display = 'block';
@@ -1224,7 +1223,7 @@ function showResult(){
 
   const rt = $('r-retire');
   if (retired){
-    rt.textContent = '🏳 途中でリタイアしました（全' + gameQuestions.length + '問中 ' + answeredCount + '問回答）';
+    rt.textContent = '途中でリタイアしました（全' + gameQuestions.length + '問中 ' + answeredCount + '問回答）';
     rt.style.display = 'block';
   } else {
     rt.style.display = 'none';
