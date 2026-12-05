@@ -67,6 +67,10 @@
   .btn:active{transform:translateY(4px); box-shadow:0 2px 0 var(--lav-dark);}
   .btn.sub{background:linear-gradient(180deg,#cfeafb,#93cdf2); box-shadow:0 6px 0 #5da9dd; font-size:16px;}
   .btn:disabled{opacity:.45; box-shadow:none; transform:none;}
+  .pool-note{
+    font-size:13.5px; font-weight:700; color:var(--lav-dark); text-align:center;
+    margin:0 0 12px;
+  }
   .audio-note{
     font-size:13.5px; font-weight:700; color:var(--lav-dark); text-align:left;
     background:#eef7ff; border:2px solid var(--pink); border-radius:12px;
@@ -224,6 +228,7 @@
         伏せられた部分を四択から当ててください<br>
         全20問、正解数で称号が変わります
       </div>
+      <p class="pool-note" id="pool-note"></p>
       <p class="audio-note">※音量注意<br>動画がメインのクイズなので、音声を聴きながらの方がより楽しめます</p>
       <button class="btn" id="btn-start">スタート</button>
     </div>
@@ -817,12 +822,12 @@ const QUESTIONS = [
     censored: 'clips/q28_c.mp4',
     original: 'clips/q28_o.mp4',
     context: '「ミシシッピー殺人事件」をプレイ中。\n証拠品の棚で拾った道具を調べていて、その見た目がどうしても気になるようで…',
-    text: 'ピヨピヨ、ピヨピヨ。色も悪すぎるピヨピヨみたいなのがある。先生、鎖付きのグリップに見えます。……しかし一体これは何に使うのだと思うかね。これは狂気の一部ではなかろうか。多分デリンジャー、デリンジャーかなこれ。色が悪すぎるピヨピヨに見えるんだけど。デリンジャーですか？',
+    text: 'ピヨピヨ、ピヨピヨ。色の悪すぎるピヨピヨみたいなのがある…\nえと…見てごらんワトソン、いったい何だと思う？はい、先生、鎖付きの銃のグリップに見えますが…？見えないよ！……しかし一体これは何に使うのだと思うかね。これは凶器の一部ではないんでしょうか？多分そうだろう。しかしどういった種類の凶器だと思うかね？多分デリンジャー、デリンジャーかなこれ。色が悪すぎるピヨピヨに見えるんだけど。デリンジャーですか？',
     choices: [
       '目玉焼き',
-      'オムライス',
-      'ハンバーグ',
-      'プリン'
+      'ケーキ',
+      '梅干し',
+      'TKB'
     ],
     answer: 0,
     source: '2025-07-02 【＃ミシシッピー殺人事件】色々な意味で伝説のミステリーアドベンチャーに挑むメイド【＃レトロゲーム】',
@@ -842,6 +847,51 @@ const QUESTIONS = [
     answer: 0,
     source: '2025-07-02 【＃ミシシッピー殺人事件】色々な意味で伝説のミステリーアドベンチャーに挑むメイド【＃レトロゲーム】',
     link: 'https://www.youtube.com/watch?v=HAmq1okkbuM&t=975s'
+  },
+  {
+    censored: 'clips/q30_c.mp4',
+    original: 'clips/q30_o.mp4',
+    context: '「オホーツクに消ゆ」をプレイ中。\nタクシー運転手に釧路市内まで案内してもらった場面。その態度を見て…',
+    text: 'とりあえず釧路市内までお案内いたしましょう。お前は犯人じゃない。というわけで私はここで失敬させてもらいますが、事件の解決を祈ってます。これ絶対ピヨピヨが犯人でしょ',
+    choices: [
+      'ヤクザ',
+      'マフィア',
+      '殺し屋',
+      'スパイ'
+    ],
+    answer: 0,
+    source: '2026-10-17 【北海道連鎖殺人オホーツクに消ゆ】天才ミステリメイド、北海道に飛ぶ【レトロゲーム/氷室うつろ】',
+    link: 'https://www.youtube.com/watch?v=QlCf1nDV7dg&t=1077s'
+  },
+  {
+    censored: 'clips/q31_c.mp4',
+    original: 'clips/q31_o.mp4',
+    context: '「オホーツクに消ゆ」をプレイ中。\n網走港で坂口に話しかけようとして、コマンドを確認していて…',
+    text: 'これピヨピヨコマンドなくなっちゃったの、すごい悲しいな',
+    choices: [
+      '殴る',
+      '蹴る',
+      '脅す',
+      '盗む'
+    ],
+    answer: 0,
+    source: '2026-10-17 【北海道連鎖殺人オホーツクに消ゆ】天才ミステリメイド、北海道に飛ぶ【レトロゲーム/氷室うつろ】',
+    link: 'https://www.youtube.com/watch?v=QlCf1nDV7dg&t=2407s'
+  },
+  {
+    censored: 'clips/q32_c.mp4',
+    original: 'clips/q32_o.mp4',
+    context: '「オホーツクに消ゆ」をプレイ中。\nお土産屋でペナントを買い始めたら、どうしても気になって止まらなくなって…',
+    text: 'どうしても気になる。どうしても気になるよ。どうしても気になるよ。これじゃあピヨピヨ目まで買うか、しょうがない',
+    choices: [
+      '10枚',
+      '5枚',
+      '3枚',
+      '全部'
+    ],
+    answer: 0,
+    source: '2026-10-17 【北海道連鎖殺人オホーツクに消ゆ】天才ミステリメイド、北海道に飛ぶ【レトロゲーム/氷室うつろ】',
+    link: 'https://www.youtube.com/watch?v=QlCf1nDV7dg&t=4332s'
   }
 ];
 
@@ -902,9 +952,18 @@ function loadPool(){
 
 function persistPool(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(activePool)); }catch(e){ /* 保存できなくても続行 */ }
+  updatePoolNote();
 }
 
 let activePool = loadPool();
+
+function updatePoolNote(){
+  const el = document.getElementById('pool-note');
+  if (!el) return;
+  const n = Math.min(QUESTIONS_PER_GAME, activePool.length);
+  el.textContent = '現在' + activePool.length + '問からランダムで' + n + '問出題されます';
+}
+updatePoolNote();
 
 
 /* ============================================================
