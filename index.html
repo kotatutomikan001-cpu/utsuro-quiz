@@ -7,6 +7,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
 <title>氷室うつろさんクイズ ～あの日、あの時、あのうつろ～</title>
+<meta property="og:title" content="氷室うつろさんクイズ ～あの日、あの時、あのうつろ～">
+<meta property="og:description" content="この時、彼女は何と言った？ 氷室うつろさんの配信切り抜きクイズ。全20問、伏せられたセリフを四択で当てよう">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kotatutomikan001-cpu.github.io/utsuro-quiz/">
+<meta property="og:image" content="https://kotatutomikan001-cpu.github.io/utsuro-quiz/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root{
     --lav:#93cdf2; --lav-deep:#5da9dd; --lav-dark:#2b7bbb;
@@ -283,6 +289,7 @@
         <div id="r-list"></div>
       </div>
       <button class="btn" id="btn-again">もう一度遊ぶ</button>
+      <button class="btn sub" id="btn-share-x">𝕏 結果を投稿</button>
       <button class="btn sub" id="btn-home">タイトルに戻る</button>
     </div>
   </section>
@@ -1399,6 +1406,21 @@ function collectForm(){
 $('btn-start').addEventListener('click', startGame);
 $('btn-again').addEventListener('click', startGame);
 $('btn-home').addEventListener('click', () => show('title'));
+
+/* 結果をXに投稿：正解数・称号・#氷室うつろ 入りの投稿画面を開く */
+$('btn-share-x').addEventListener('click', () => {
+  const answeredCount = retired
+    ? results.filter(r => r !== undefined).length
+    : gameQuestions.length;
+  let text = '「氷室うつろさんクイズ ～あの日、あの時、あのうつろ～」で'
+    + answeredCount + '問中' + score + '問正解！\n'
+    + '称号は「' + $('r-title').textContent + '」でした';
+  if (retired) text += '（途中でリタイア）';
+  text += '\n#氷室うつろ';
+  const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text)
+    + '&url=' + encodeURIComponent(location.href.split('#')[0]);
+  window.open(url, '_blank', 'noopener');
+});
 $('btn-next').addEventListener('click', () => {
   current++;
   if (current < gameQuestions.length) loadQuestion();
