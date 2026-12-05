@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
 <title>氷室うつろさんクイズ ～あの日、あの時、あのうつろ～</title>
 <meta property="og:title" content="氷室うつろさんクイズ ～あの日、あの時、あのうつろ～">
-<meta property="og:description" content="この時、彼女は何と言った？ 氷室うつろさんの配信切り抜きクイズ。全20問、伏せられたセリフを四択で当てよう">
+<meta property="og:description" content="この時、彼女は何と言った？ 氷室うつろさんの配信切り抜きクイズ。全10問、伏せられたセリフを四択で当てよう">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kotatutomikan001-cpu.github.io/utsuro-quiz/">
 <meta property="og:image" content="https://kotatutomikan001-cpu.github.io/utsuro-quiz/ogp.jpg">
@@ -237,7 +237,7 @@
         🐥 一部が「ピヨピヨ」で伏せられています<br>
         文字でも出題されます<br>
         伏せられた部分を四択から当ててください<br>
-        全20問、正解数で称号が変わります
+        全10問、正解数で称号が変わります
       </div>
       <p class="pool-note" id="pool-note"></p>
       <p class="audio-note">※音量注意<br>動画がメインのクイズなので、音声を聴きながらの方がより楽しめます</p>
@@ -1058,22 +1058,37 @@ const QUESTIONS = [
     answer: 0,
     source: '2025-04-26 【サンドラの大冒険】超高難易度！癖強傑作レトロゲームで遊ぶメイド',
     link: 'https://www.youtube.com/watch?v=ZxTLUkqjwBM&t=5524s'
+  },
+  {
+    censored: 'clips/q43_c.mp4',
+    original: 'clips/q43_o.mp4',
+    context: '「サンドラの大冒険」をプレイ中。\nためジャンプを成功させるには、ある言葉を声に出して言わないといけないらしくて…',
+    text: 'ピヨピヨ！行けた。ピヨピヨ。あ、ちゃんと言わなきゃダメだ。そう、ちゃんとピヨピヨって言わなきゃ失敗すんだよ。ほんとにわかる？ちゃんとピヨピヨって言ってよ',
+    choices: [
+      'う～ぱぁん',
+      'バーン',
+      'ドーン',
+      'パーン'
+    ],
+    answer: 0,
+    source: '2025-04-28 【サンドラの大冒険】唯一無二の操作性！超高難易度レトロゲームを愛するメイド',
+    link: 'https://www.youtube.com/watch?v=g7w6_NcCFMo&t=5541s'
   }
 ];
 
 /* 1ゲームの出題数 */
-const QUESTIONS_PER_GAME = 20;
+const QUESTIONS_PER_GAME = 10;
 
-/* 正解数に応じた称号（割合で判定。上が高ランク） */
+/* 正解数に応じた称号（正解「数」で判定。リタイア時も同じ基準。上が高ランク） */
 const TITLES = [
-  { min: 1.0,  title: '伝説のごしゅ',     comment: '全問正解…！　うつろさんの声が聞こえた瞬間に何を言ったか分かってしまう、まさに伝説級のごしゅです。' },
-  { min: 0.9,  title: '古参ごしゅ',       comment: 'かなりの聞き込み具合。アーカイブの隅々まで愛している証拠です。' },
-  { min: 0.8,  title: '常連ごしゅ',       comment: '配信の空気感まで覚えていますね。この調子で全問正解を目指しましょう。' },
-  { min: 0.7,  title: '中堅ごしゅ',       comment: 'しっかり聞き込んでいる中堅どころ。あと少しで常連の域です。' },
-  { min: 0.55, title: '若手ごしゅ',       comment: '若手らしく勢いがあります。うつろさんの言い回しのクセも掴めてきました。' },
-  { min: 0.4,  title: '新人ごしゅ',       comment: '少しずつうつろさんの言い回しが分かってきました。アーカイブ巡回がおすすめです。' },
-  { min: 0.25, title: '見習いごしゅ',     comment: '見習い期間はこれから。配信で耳を鍛えていきましょう。' },
-  { min: 0.0,  title: '通りすがりのごしゅ', comment: 'まだまだ伸びしろだらけ。まずは配信に遊びに行くところから始めましょう。' }
+  { min: 10, title: '伝説のごしゅ',     comment: '全問正解…！　うつろさんの声が聞こえた瞬間に何を言ったか分かってしまう、まさに伝説級のごしゅです。' },
+  { min: 9,  title: '古参ごしゅ',       comment: 'かなりの聞き込み具合。アーカイブの隅々まで愛している証拠です。' },
+  { min: 8,  title: '常連ごしゅ',       comment: '配信の空気感まで覚えていますね。この調子で全問正解を目指しましょう。' },
+  { min: 7,  title: '中堅ごしゅ',       comment: 'しっかり聞き込んでいる中堅どころ。あと少しで常連の域です。' },
+  { min: 6,  title: '若手ごしゅ',       comment: '若手らしく勢いがあります。うつろさんの言い回しのクセも掴めてきました。' },
+  { min: 4,  title: '新人ごしゅ',       comment: '少しずつうつろさんの言い回しが分かってきました。アーカイブ巡回がおすすめです。' },
+  { min: 3,  title: '見習いごしゅ',     comment: '見習い期間はこれから。配信で耳を鍛えていきましょう。' },
+  { min: 0,  title: '通りすがりのごしゅ', comment: 'まだまだ伸びしろだらけ。まずは配信に遊びに行くところから始めましょう。' }
 ];
 
 /* ============================================================
@@ -1496,8 +1511,8 @@ function showResult(){
     : gameQuestions.length;
   $('r-score').textContent = score;
   $('r-total').textContent = answeredCount;
-  const ratio = answeredCount ? score / answeredCount : 0;
-  const t = TITLES.find(t => ratio >= t.min) || TITLES[TITLES.length - 1];
+  /* 称号は正解「数」で判定する（リタイア時も、回答数ではなく正解数で決める） */
+  const t = TITLES.find(t => score >= t.min) || TITLES[TITLES.length - 1];
   $('r-title').textContent = t.title;
   $('r-comment').textContent = t.comment;
 
