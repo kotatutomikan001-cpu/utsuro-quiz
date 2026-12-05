@@ -1416,9 +1416,9 @@ $('btn-share-x').addEventListener('click', () => {
     + answeredCount + '問中' + score + '問正解！\n'
     + '称号は「' + $('r-title').textContent + '」でした';
   if (retired) text += '（途中でリタイア）';
-  text += '\n#氷室うつろ';
-  const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text)
-    + '&url=' + encodeURIComponent(location.href.split('#')[0]);
+  /* ハッシュタグとURLの間に改行を入れるため、URLも本文に含める */
+  text += '\n#氷室うつろ\n' + location.href.split('#')[0];
+  const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text);
   window.open(url, '_blank', 'noopener');
 });
 $('btn-next').addEventListener('click', () => {
