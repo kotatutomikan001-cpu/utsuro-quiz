@@ -301,6 +301,19 @@
           <input type="text" id="ef-original" placeholder="clips/q01_o.mp4">
         </div>
         <div class="field">
+          <label>動画の確認</label>
+          <button class="btn sub" id="btn-preview-load" type="button">▶ 入力したパスの動画を読み込む</button>
+          <div id="ef-preview-c-wrap" style="display:none;">
+            <p class="guide">伏せ動画</p>
+            <video id="ef-preview-c" controls playsinline preload="metadata" style="width:100%;border-radius:8px;background:#000;"></video>
+          </div>
+          <div id="ef-preview-o-wrap" style="display:none;">
+            <p class="guide">元動画</p>
+            <video id="ef-preview-o" controls playsinline preload="metadata" style="width:100%;border-radius:8px;background:#000;"></video>
+          </div>
+          <p class="guide">編集画面を開くと、入力されているパスの動画が自動で読み込まれます。パスを変更したときは上のボタンで読み込み直してください。パスが空の動画は表示されません。</p>
+        </div>
+        <div class="field">
           <label for="ef-context">導入（直前の会話・状況）（任意）</label>
           <textarea id="ef-context" rows="3" placeholder="ロックマン4をプレイ中。&#10;うつろ：やりたいよ、たぶん"></textarea>
           <p class="guide">動画の直前にあった会話や状況を書くと、問題の最初に「これまでの流れ」として表示され、ボタンを押してから動画と選択肢が出ます。改行できます。空欄ならこの欄は表示されません（出典だけ入力した場合も、導入パネルは出ます）。</p>
@@ -609,6 +622,81 @@ const QUESTIONS = [
     answer: 0,
     source: '2026-05-31【Forza Horizon 6】日本のエモ風景を走れるレースゲーム【氷室うつろ】',
     link: 'https://www.youtube.com/watch?v=vnBzUQ_zXgk&t=10600s'
+  },
+  {
+    censored: 'clips/q17_c.mp4',
+    original: 'clips/q17_o.mp4',
+    context: 'SFC版ドラクエ3の第1回。主人公の名前と性別を決める場面で、仲間にできる職業の話になった。\nうつろは自分をどの職業にするか考えていて…',
+    text: '男女選べるんだったら、でも私さ、ピヨピヨがいいんだよね。ピヨピヨになりたい。なんかピヨピヨで仲間できるでしょ？',
+    choices: [
+      'バニーガール',
+      'メイド',
+      'セクシーギャル',
+      '猫耳娘'
+    ],
+    answer: 0,
+    source: '2026-02-04 ロト三部作最終作！ついに3をやりますよ〜！',
+    link: 'https://www.youtube.com/watch?v=3TNUTYQspFQ&t=420s'
+  },
+  {
+    censored: 'clips/q18_c.mp4',
+    original: 'clips/q18_o.mp4',
+    context: 'ドラクエ3の戦闘中。遊び人のカス姉が最近真面目に戦うようになってきた、という話から「真面目になったカス姉は何になるのか」という話題になって…',
+    text: 'カス姉が真面目になったら何姉になるんですか？もうピヨピヨだよ。カス姉が真面目になったらそれはただのピヨピヨでございますよ',
+    choices: [
+      '成人女性',
+      '班長',
+      '賢者',
+      '普通のお姉さん'
+    ],
+    answer: 0,
+    source: '2026-02-04 ロト三部作最終作！ついに3をやりますよ〜！',
+    link: 'https://www.youtube.com/watch?v=3TNUTYQspFQ&t=3174s'
+  },
+  {
+    censored: 'clips/q19_c.mp4',
+    original: 'clips/q19_o.mp4',
+    context: 'ゴッドハンド最終回。無事クリアした後、このゲームで鍛えた連打力を測定してみることに。\n以前の朝活での記録は90回。自己最高記録に追いつけるか…',
+    text: 'ありがとうございます。皆様の応援のおかげでございます。連打測定ピヨピヨ。10秒間にピヨピヨ押せます、私は',
+    choices: [
+      '103回',
+      '90回',
+      '100回',
+      '120回'
+    ],
+    answer: 0,
+    source: '2026-04-25 成るか最終回！？伝説のゲームをやるゴッドメイド',
+    link: 'https://www.youtube.com/watch?v=QlIh5WlOU6Q&t=12164s'
+  },
+  {
+    censored: 'clips/q20_c.mp4',
+    original: 'clips/q20_o.mp4',
+    context: '北海道旅行から帰ってきた朝活。新千歳空港のお寿司屋さんで、弟が初手から1000円・1200円のウニを頼んで震えた話の続きで…',
+    text: 'そうそうそう。で、私、寿司で一番好きなネタがあのピヨピヨだから、ピヨピヨをとりあえず頼むわけです',
+    choices: [
+      'とびっこ',
+      'いくら',
+      'ウニ',
+      '甘エビ'
+    ],
+    answer: 0,
+    source: '2025-10-01 北海道旅行から帰宅したメイド',
+    link: 'https://www.youtube.com/watch?v=96plBeaOdJY&t=1324s'
+  },
+  {
+    censored: 'clips/q21_c.mp4',
+    original: 'clips/q21_o.mp4',
+    context: '朝活雑談で、おでん屋さんに行った時の話。\nそのお店のおでんは値段の書かれていない「時価」ばかり。無難なものだけ頼んでいたうつろだったが、気になる一品があって…',
+    text: 'その時に私さ、あのピヨピヨがあってさ。ピヨピヨいいと思って、ピヨピヨ食べたいと思ったけど、どうしてもさ、時価が気になってさ。時価ピヨピヨ',
+    choices: [
+      'ハマグリ',
+      '黒毛和牛',
+      'ハモ',
+      '粒貝'
+    ],
+    answer: 0,
+    source: '2026-10-21 絶対に寝坊しない朝活',
+    link: 'https://www.youtube.com/watch?v=16Gms0JYW4M&t=731s'
   }
 ];
 
@@ -1124,10 +1212,47 @@ function openForm(i){
   $('edit-form-title').textContent = i >= 0 ? '問題を編集' : '問題を追加';
   $('edit-list-view').style.display = 'none';
   $('edit-form-view').style.display = 'block';
+  loadEditorPreviews();
   window.scrollTo(0, 0);
 }
 
+/* 編集フォーム内の動画プレビュー：パス欄の動画をその場で確認できるようにする */
+function setPreview(videoId, wrapId, path){
+  const v = $(videoId);
+  const w = $(wrapId);
+  const p = (path || '').trim();
+  if (!p){
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+    w.style.display = 'none';
+    return;
+  }
+  if (v.getAttribute('src') !== p){
+    v.src = p;
+    v.load();
+  }
+  w.style.display = 'block';
+}
+
+function loadEditorPreviews(){
+  setPreview('ef-preview-c', 'ef-preview-c-wrap', $('ef-censored').value);
+  setPreview('ef-preview-o', 'ef-preview-o-wrap', $('ef-original').value);
+}
+
+function stopEditorPreviews(){
+  ['ef-preview-c', 'ef-preview-o'].forEach(id => {
+    const v = $(id);
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+  });
+  $('ef-preview-c-wrap').style.display = 'none';
+  $('ef-preview-o-wrap').style.display = 'none';
+}
+
 function closeForm(){
+  stopEditorPreviews();
   $('edit-form-view').style.display = 'none';
   $('edit-list-view').style.display = 'block';
 }
@@ -1213,6 +1338,7 @@ $('title-chick').addEventListener('click', () => {
 });
 $('btn-edit-back').addEventListener('click', () => show('title'));
 $('btn-add-q').addEventListener('click', () => openForm(-1));
+$('btn-preview-load').addEventListener('click', loadEditorPreviews);
 $('btn-cancel-q').addEventListener('click', closeForm);
 $('btn-save-q').addEventListener('click', () => {
   const q = collectForm();
