@@ -157,6 +157,10 @@
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
   }
   .edit-item.off{ opacity:.55; }
+  .edit-pager{ display:flex; align-items:center; justify-content:center; gap:12px; margin:10px 0 4px; }
+  .edit-pager .btn{ width:auto; padding:8px 16px; font-size:14px; }
+  .edit-pager .btn:disabled{ opacity:.4; cursor:default; }
+  #edit-page-info{ font-size:14px; font-weight:700; color:var(--lav-dark); }
   .q-switch{ flex:0 0 auto; position:relative; display:inline-block; width:46px; height:26px; cursor:pointer; }
   .q-switch input{ display:none; }
   .q-switch-track{ position:absolute; inset:0; background:#c9d8e4; border-radius:999px; transition:.2s; }
@@ -314,6 +318,11 @@
       <!-- 一覧 -->
       <div id="edit-list-view">
         <div id="edit-list"></div>
+        <div class="edit-pager" id="edit-pager">
+          <button class="btn sub" id="btn-page-prev">← 前へ</button>
+          <span id="edit-page-info"></span>
+          <button class="btn sub" id="btn-page-next">次へ →</button>
+        </div>
         <button class="btn" id="btn-add-q">＋ 問題を追加</button>
         <div class="edit-actions">
           <button class="btn sub" id="btn-export">JSONを書き出す</button>
@@ -1554,17 +1563,31 @@ function retireGame(){
    ============================================================ */
 let editingIndex = -1;   // 編集中の問題のインデックス（-1 は新規追加）
 
+let editPage = 0;        // 編集一覧の現在のページ（0始まり）
+const EDIT_PAGE_SIZE = 10;
+
 function renderEditList(){
   const box = $('edit-list');
   box.innerHTML = '';
+  const pager = $('edit-pager');
   if (!activePool.length){
     const p = document.createElement('p');
     p.className = 'guide';
     p.textContent = '問題がありません。「＋ 問題を追加」から作ってください。';
     box.appendChild(p);
+    pager.style.display = 'none';
     return;
   }
-  activePool.forEach((q, i) => {
+  const totalPages = Math.max(1, Math.ceil(activePool.length / EDIT_PAGE_SIZE));
+  if (editPage > totalPages - 1) editPage = totalPages - 1;
+  if (editPage < 0) editPage = 0;
+  pager.style.display = totalPages > 1 ? 'flex' : 'none';
+  $('edit-page-info').textContent = (editPage + 1) + ' / ' + totalPages + ' ページ';
+  $('btn-page-prev').disabled = editPage <= 0;
+  $('btn-page-next').disabled = editPage >= totalPages - 1;
+  const start = editPage * EDIT_PAGE_SIZE;
+  activePool.slice(start, start + EDIT_PAGE_SIZE).forEach((q, j) => {
+    const i = start + j;
     const row = document.createElement('div');
     row.className = 'edit-item' + (q.enabled === false ? ' off' : '');
     const desc = document.createElement('div');
@@ -1765,6 +1788,11 @@ $('title-chick').addEventListener('click', () => {
 });
 $('btn-edit-back').addEventListener('click', () => show('title'));
 $('btn-add-q').addEventListener('click', () => openForm(-1));
+$('btn-page-prev').addEventListener('click', () => { if (editPage > 0){ editPage--; renderEditList(); } });
+$('btn-page-next').addEventListener('click', () => {
+  const totalPages = Math.max(1, Math.ceil(activePool.length / EDIT_PAGE_SIZE));
+  if (editPage < totalPages - 1){ editPage++; renderEditList(); }
+});
 $('btn-preview-load').addEventListener('click', loadEditorPreviews);
 $('btn-cancel-q').addEventListener('click', closeForm);
 $('btn-save-q').addEventListener('click', () => {
@@ -1773,7 +1801,10 @@ $('btn-save-q').addEventListener('click', () => {
     q.enabled = activePool[editingIndex].enabled !== false;
     activePool[editingIndex] = q;
   }
-  else activePool.push(q);
+  else {
+    activePool.push(q);
+    editPage = Math.max(0, Math.ceil(activePool.length / EDIT_PAGE_SIZE) - 1);
+  }
   persistPool();
   closeForm();
   renderEditList();
@@ -1796,6 +1827,7 @@ $('import-file').addEventListener('change', e => {
       const data = JSON.parse(r.result);
       if (!Array.isArray(data)) throw new Error('not an array');
       activePool = data.map(sanitizeQuestion).filter(Boolean);
+      editPage = 0;
       persistPool();
       closeForm();
       renderEditList();
@@ -1811,6 +1843,7 @@ $('btn-reset-pool').addEventListener('click', () => {
   if (!confirm('編集した問題を消して、初期状態に戻しますか？')) return;
   try{ localStorage.removeItem(LS_KEY); }catch(e){}
   activePool = QUESTIONS.map(sanitizeQuestion).filter(Boolean);
+  editPage = 0;
   closeForm();
   renderEditList();
 });
