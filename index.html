@@ -163,6 +163,7 @@
   }
   .result-score{font-size:20px; font-weight:700;}
   .result-score .big{font-size:52px; color:var(--lav-dark);}
+  .result-retire{font-size:14px; font-weight:700; color:#c0567a; margin-top:6px;}
   .result-title-label{font-size:13px; opacity:.7; margin-top:18px;}
   .result-title{font-size:26px; font-weight:800; color:var(--lav-dark); margin:4px 0 8px;}
   .result-comment{font-size:14px; line-height:1.8; margin-bottom:22px;}
@@ -200,7 +201,7 @@
         🐥 一部が「ピヨピヨ」で伏せられています<br>
         💬 文字で出題される問題もあります<br>
         ❓ 伏せられた部分を四択から当ててください<br>
-        🏆 全10問、正解数で称号が変わります
+        🏆 全20問、正解数で称号が変わります
       </div>
       <p class="audio-note">🎬 動画で出題するクイズです。音声が流れますので、音量をオンにしてお楽しみください</p>
       <button class="btn" id="btn-start">スタート</button>
@@ -250,6 +251,7 @@
         <p class="source" id="fb-source"></p>
         <button class="btn" id="btn-next">次の問題へ</button>
       </div>
+      <button class="btn sub" id="btn-retire" style="margin-top:14px;">🏳 リタイア（ここまでの結果を見る）</button>
     </div>
   </section>
 
@@ -257,7 +259,8 @@
   <section id="scr-result" class="screen">
     <div class="result-card">
       <div class="title-emoji">🏆</div>
-      <p class="result-score"><span class="big" id="r-score">0</span> / <span id="r-total">10</span> 問正解</p>
+      <p class="result-score"><span class="big" id="r-score">0</span> / <span id="r-total">20</span> 問正解</p>
+      <p class="result-retire" id="r-retire" style="display:none;"></p>
       <p class="result-title-label">あなたの称号は…</p>
       <p class="result-title" id="r-title"></p>
       <p class="result-comment" id="r-comment"></p>
@@ -698,18 +701,96 @@ const QUESTIONS = [
     answer: 0,
     source: '2026-10-21 絶対に寝坊しない朝活',
     link: 'https://www.youtube.com/watch?v=16Gms0JYW4M&t=731s'
+  },
+  {
+    censored: 'clips/q22_c.mp4',
+    original: 'clips/q22_o.mp4',
+    context: '「#1/8192」耐久雑談の終盤。今後やりたいゲームの話の中で、沈没船から乗客を避難させるゲーム「セプテントリオン」の話題になって…',
+    text: 'セプテントリオンはね、やりたいんですけど、セプテントリオンがピヨピヨするから悩んでる。セプテントリオンをやるためにピヨピヨ払えるかって言われて悩んでるよ。ピヨピヨ払う勇気が出たらありかも',
+    choices: [
+      '2万円',
+      '1万円',
+      '3万円',
+      '5万円'
+    ],
+    answer: 0,
+    source: '2025-03-30 高評価500いくかクリアするまで終わらない喋りまくり耐久',
+    link: 'https://www.youtube.com/watch?v=qEhuQ-EJbA4&t=38994s'
+  },
+  {
+    censored: 'clips/q23_c.mp4',
+    original: 'clips/q23_o.mp4',
+    context: 'ペプシマンの終盤ステージ。高速で走り続けるペプシマンに「生き残れ」と声援を送っていたら、ついに自分まで…',
+    text: '生き残れ、生き残れ、生き残れ、よしよしよし。わー、体がペプシマンになってる。体はピヨピヨでできている',
+    choices: [
+      'ペプシ',
+      'コーラ',
+      '炭酸',
+      'アルミ'
+    ],
+    answer: 0,
+    source: '2025-09-13 【ペプシマン】なぜか超プレミアのついている謎のゲームを遊ぶ【PEPSIMAN】',
+    link: 'https://www.youtube.com/watch?v=kNQn5ldhRN4&t=5911s'
+  },
+  {
+    censored: 'clips/q24_c.mp4',
+    original: 'clips/q24_o.mp4',
+    context: '世界で一番操作性が悪いゲームをプレイ中。\nお手本と同じポーズを取るステージで、なかなか上手くいかない自キャラの「うつおちゃん」を励ましていて…',
+    text: 'うつおちゃん、大丈夫？うつおちゃん、頑張っていこう。人生いろいろあるけど、人生いろいろあるけど、頑張っていこう。これがピヨピヨにつながる道',
+    choices: [
+      '武道館',
+      '東京ドーム',
+      '横浜アリーナ',
+      '幕張メッセ'
+    ],
+    answer: 0,
+    source: '2024-12-10 【＃世界で一番操作性が悪いゲーム】うつろの耐久試験【初見】',
+    link: 'https://www.youtube.com/watch?v=VrDGSxRM724&t=5606s'
+  },
+  {
+    censored: 'clips/q25_c.mp4',
+    original: 'clips/q25_o.mp4',
+    context: 'コラボカフェの話をしている場面。\n「うつろちゃんのコラボカフェがあったら」という話題で、昔考えていたという自分のコラボメニューの話になって…',
+    text: '昔ね言ってたんだけど、かき氷にピヨピヨをトッピングした『氷室山』っていうのを出そうみたいな',
+    choices: [
+      '氷',
+      'シロップ',
+      '練乳',
+      'あんこ'
+    ],
+    answer: 0,
+    source: '2026-03-27 【 ゴブリン・ノーム・ホーン 】メイドは主人の寝首を掻くのが得意',
+    link: 'https://www.youtube.com/watch?v=wN2C7Q5tSfI&t=3336s'
+  },
+  {
+    censored: 'clips/q26_c.mp4',
+    original: 'clips/q26_o.mp4',
+    context: 'コメントで「マックの暫定1位は何ですか？」と聞かれた場面で…',
+    text: 'マックの暫定1位何です？ピヨピヨだよ。ピヨピヨだよ。そりゃピヨピヨでしょうか。ピヨピヨは初めて食べた時、感動で泣いちゃったからね',
+    choices: [
+      'エビフィレオ',
+      'フィレオフィッシュ',
+      'てりやきマックバーガー',
+      'ビッグマック'
+    ],
+    answer: 0,
+    source: '2026-03-27 【 ゴブリン・ノーム・ホーン 】メイドは主人の寝首を掻くのが得意',
+    link: 'https://www.youtube.com/watch?v=wN2C7Q5tSfI&t=9516s'
   }
 ];
 
 /* 1ゲームの出題数 */
-const QUESTIONS_PER_GAME = 10;
+const QUESTIONS_PER_GAME = 20;
 
 /* 正解数に応じた称号（割合で判定。上が高ランク） */
 const TITLES = [
   { min: 1.0,  title: '伝説のごしゅ',     comment: '全問正解…！　うつろさんの声が聞こえた瞬間に何を言ったか分かってしまう、まさに伝説級のごしゅです。' },
-  { min: 0.8,  title: '古参ごしゅ',       comment: 'かなりの聞き込み具合。アーカイブの隅々まで愛している証拠です。' },
-  { min: 0.6,  title: '常連ごしゅ',       comment: '配信の空気感まで覚えていますね。この調子で全問正解を目指しましょう。' },
+  { min: 0.9,  title: '古参ごしゅ',       comment: 'かなりの聞き込み具合。アーカイブの隅々まで愛している証拠です。' },
+  { min: 0.8,  title: '常連ごしゅ',       comment: '配信の空気感まで覚えていますね。この調子で全問正解を目指しましょう。' },
+  { min: 0.7,  title: '中堅ごしゅ',       comment: 'しっかり聞き込んでいる中堅どころ。あと少しで常連の域です。' },
+  { min: 0.55, title: '若手ごしゅ',       comment: '若手らしく勢いがあります。うつろさんの言い回しのクセも掴めてきました。' },
   { min: 0.4,  title: '新人ごしゅ',       comment: '少しずつうつろさんの言い回しが分かってきました。アーカイブ巡回がおすすめです。' },
+  { min: 0.25, title: '見習いごしゅ',     comment: '見習い期間はこれから。配信で耳を鍛えていきましょう。' },
   { min: 0.0,  title: '通りすがりのごしゅ', comment: 'まだまだ伸びしろだらけ。まずは配信に遊びに行くところから始めましょう。' }
 ];
 
@@ -771,6 +852,7 @@ let gameQuestions = [];   // 今回の出題セット
 let current = 0;          // 何問目か（0始まり）
 let score = 0;
 let results = [];         // 各問の正誤（結果画面の一覧用。インデックスは出題順）
+let retired = false;      // 途中でリタイアしたかどうか（結果画面の母数を変える）
 let answered = false;
 let shownChoices = [];    // 表示中の選択肢（シャッフル後）
 let shownAnswer = 0;      // シャッフル後の正解インデックス
@@ -889,6 +971,7 @@ function startGame(){
   current = 0;
   score = 0;
   results = [];
+  retired = false;
   show('quiz');
   loadQuestion();
 }
@@ -1113,17 +1196,30 @@ function questionHeadline(q){
 }
 
 function showResult(){
+  /* リタイア時は、回答済みの問題だけを母数にする */
+  const answeredCount = retired
+    ? results.filter(r => r !== undefined).length
+    : gameQuestions.length;
   $('r-score').textContent = score;
-  $('r-total').textContent = gameQuestions.length;
-  const ratio = gameQuestions.length ? score / gameQuestions.length : 0;
+  $('r-total').textContent = answeredCount;
+  const ratio = answeredCount ? score / answeredCount : 0;
   const t = TITLES.find(t => ratio >= t.min) || TITLES[TITLES.length - 1];
   $('r-title').textContent = t.title;
   $('r-comment').textContent = t.comment;
 
-  /* 今回の問題一覧：番号・○×・見出し・配信リンク（ある問題だけ）を1行ずつ */
+  const rt = $('r-retire');
+  if (retired){
+    rt.textContent = '🏳 途中でリタイアしました（全' + gameQuestions.length + '問中 ' + answeredCount + '問回答）';
+    rt.style.display = 'block';
+  } else {
+    rt.style.display = 'none';
+  }
+
+  /* 今回の問題一覧：番号・○×・見出し・配信リンク（ある問題だけ）を1行ずつ。
+     リタイア時は回答済みの問題だけを並べる */
   const list = $('r-list');
   list.innerHTML = '';
-  gameQuestions.forEach((q, i) => {
+  gameQuestions.slice(0, answeredCount).forEach((q, i) => {
     const row = document.createElement('div');
     row.className = 'result-item';
     const num = document.createElement('span');
@@ -1150,9 +1246,22 @@ function showResult(){
     }
     list.appendChild(row);
   });
-  $('r-list-wrap').style.display = gameQuestions.length ? 'block' : 'none';
+  $('r-list-wrap').style.display = answeredCount ? 'block' : 'none';
 
   show('result');
+}
+
+/* 途中でリタイア：再生中の動画やタイマーを止めて、ここまでの結果を表示する。
+   回答中の問題は記録されていないので、結果には含まれない */
+function retireGame(){
+  if (!confirm('ここでリタイアしますか？\nここまでの結果が表示されます。')) return;
+  retired = true;
+  video.onended = null;
+  video.onerror = null;
+  try{ video.pause(); }catch(e){ /* 止められなくても続行 */ }
+  if (revealTimer){ clearTimeout(revealTimer); revealTimer = null; }
+  textRevealPending = false;
+  showResult();
 }
 
 /* ============================================================
@@ -1282,6 +1391,7 @@ $('btn-next').addEventListener('click', () => {
   else showResult();
 });
 $('btn-skip-answer').addEventListener('click', skipAnswer);
+$('btn-retire').addEventListener('click', retireGame);
 $('btn-replay').addEventListener('click', () => {
   const q = gameQuestions[current];
   /* 答え合わせ後は伏せ版に戻してから再生 */
