@@ -74,6 +74,7 @@
   }
   .btn:active{transform:translateY(4px); box-shadow:0 2px 0 var(--lav-dark);}
   .btn.sub{background:linear-gradient(180deg,#cfeafb,#93cdf2); box-shadow:0 6px 0 #5da9dd; font-size:16px;}
+  .btn.retire{background:linear-gradient(180deg,#f3b8c6,#e58aa5); box-shadow:0 6px 0 #c0567a; font-size:16px;}
   .btn:disabled{opacity:.45; box-shadow:none; transform:none;}
   .pool-note{
     font-size:13.5px; font-weight:700; color:var(--lav-dark); text-align:center;
@@ -189,7 +190,7 @@
   .edit-pager{ display:flex; align-items:center; justify-content:center; gap:12px; margin:10px 0 4px; }
   .edit-pager .btn{ width:auto; padding:8px 16px; font-size:14px; }
   .edit-pager .btn:disabled{ opacity:.4; cursor:default; }
-  #edit-page-info{ font-size:14px; font-weight:700; color:var(--lav-dark); }
+  #edit-page-info, #col-page-info{ font-size:14px; font-weight:700; color:var(--lav-dark); }
   .q-switch{ flex:0 0 auto; position:relative; display:inline-block; width:46px; height:26px; cursor:pointer; }
   .q-switch input{ display:none; }
   .q-switch-track{ position:absolute; inset:0; background:#c9d8e4; border-radius:999px; transition:.2s; }
@@ -283,12 +284,20 @@
       <div id="collection-list-view">
         <p class="guide" id="collection-progress"></p>
         <div class="collection-grid" id="collection-grid"></div>
+        <div class="edit-pager" id="collection-pager">
+          <button class="btn sub" id="btn-col-prev">← 前へ</button>
+          <span id="col-page-info"></span>
+          <button class="btn sub" id="btn-col-next">次へ →</button>
+        </div>
         <div class="edit-actions">
           <button class="btn sub" id="btn-collection-back">タイトルに戻る</button>
         </div>
       </div>
       <div id="collection-detail-view" style="display:none;">
         <p class="context-source" id="cd-source"></p>
+        <p id="cd-link-wrap" style="display:none; margin:0 0 12px;">
+          <a id="cd-link" href="#" target="_blank" rel="noopener">元の配信を見る</a>
+        </p>
         <div class="context-sec" id="cd-context-wrap" style="display:none;">
           <p class="context-title">これまでの流れ</p>
           <p class="context-body" id="cd-context"></p>
@@ -308,9 +317,6 @@
           <p class="guide">答えの動画</p>
           <video id="cd-video-o" controls playsinline preload="metadata" style="width:100%; border-radius:12px; background:#000;"></video>
         </div>
-        <p id="cd-link-wrap" style="display:none; text-align:center; margin:14px 0 4px;">
-          <a id="cd-link" href="#" target="_blank" rel="noopener">元の配信を見る</a>
-        </p>
         <div class="edit-actions">
           <button class="btn sub" id="btn-collection-list">一覧に戻る</button>
         </div>
@@ -349,7 +355,6 @@
         <button class="btn sub replay" id="btn-replay">▶ もう一度聞く</button>
         <button class="btn answer-play" id="btn-answer-play">答え合わせ（元の音声）</button>
       </div>
-      <button class="btn sub" id="btn-skip-answer" style="display:none; margin-top:10px;">答えを飛ばして次の問題へ</button>
       <div class="speech-wrap" id="q-text-wrap" style="display:none;">
         <div class="speech" id="q-text"></div>
         <p class="speech-hint" id="q-text-hint" style="display:none;">（タップで判定へ進みます）</p>
@@ -361,7 +366,8 @@
         <p class="source" id="fb-source"></p>
         <button class="btn" id="btn-next">次の問題へ</button>
       </div>
-      <button class="btn sub" id="btn-retire" style="margin-top:14px;">リタイア（ここまでの結果を見る）</button>
+      <button class="btn sub" id="btn-skip-answer" style="display:none; margin-top:14px;">答えを飛ばして次の問題へ</button>
+      <button class="btn retire" id="btn-retire" style="margin-top:14px;">リタイア（ここまでの結果を見る）</button>
     </div>
   </section>
 
@@ -1977,13 +1983,25 @@ function openCollection(){
   show('collection');
 }
 
+let colPage = 0;        // コレクション一覧の現在のページ（0始まり）
+const COL_PAGE_SIZE = 10;
+
 function renderCollectionGrid(){
   const grid = $('collection-grid');
   grid.innerHTML = '';
   const total = activePool.length;
   const n = activePool.filter(q => unlockedKeys.has(questionKey(q))).length;
   $('collection-progress').textContent = '正解した問題がここに解放されます。解放済み ' + n + ' / ' + total + ' 問。解放済みの問題はタップで振り返れます。';
-  activePool.forEach((q, i) => {
+  const totalPages = Math.max(1, Math.ceil(total / COL_PAGE_SIZE));
+  if (colPage > totalPages - 1) colPage = totalPages - 1;
+  if (colPage < 0) colPage = 0;
+  $('collection-pager').style.display = totalPages > 1 ? 'flex' : 'none';
+  $('col-page-info').textContent = (colPage + 1) + ' / ' + totalPages + ' ページ';
+  $('btn-col-prev').disabled = colPage <= 0;
+  $('btn-col-next').disabled = colPage >= totalPages - 1;
+  const start = colPage * COL_PAGE_SIZE;
+  activePool.slice(start, start + COL_PAGE_SIZE).forEach((q, j) => {
+    const i = start + j;
     const card = document.createElement('div');
     if (unlockedKeys.has(questionKey(q))){
       card.className = 'col-card';
@@ -2045,6 +2063,11 @@ function closeCollectionDetail(){
 }
 
 $('btn-collection').addEventListener('click', openCollection);
+$('btn-col-prev').addEventListener('click', () => { if (colPage > 0){ colPage--; renderCollectionGrid(); } });
+$('btn-col-next').addEventListener('click', () => {
+  const totalPages = Math.max(1, Math.ceil(activePool.length / COL_PAGE_SIZE));
+  if (colPage < totalPages - 1){ colPage++; renderCollectionGrid(); }
+});
 $('btn-collection-back').addEventListener('click', () => { updateCollectionLabel(); show('title'); });
 $('btn-collection-list').addEventListener('click', closeCollectionDetail);
 updateCollectionLabel();
