@@ -165,6 +165,27 @@
     display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
   }
   .edit-item.off{ opacity:.55; }
+  .collection-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (min-width:768px){ .collection-grid{ grid-template-columns:1fr 1fr 1fr; } }
+  .col-card{
+    border:2px solid var(--lav); border-radius:12px; padding:10px 12px; background:#eef7ff;
+    cursor:pointer; font-size:13px; line-height:1.5; min-height:64px;
+  }
+  .col-card .col-num{ font-weight:800; color:var(--lav-dark); display:block; margin-bottom:2px; }
+  .col-card .col-head{
+    overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  }
+  .col-card.locked{
+    background:#e9eef3; border-color:#c3d2df; color:#8496a8; cursor:default;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px;
+    letter-spacing:.2em;
+  }
+  .cd-choice{
+    border:2px solid var(--lav); border-radius:10px; padding:8px 12px; margin-bottom:6px;
+    background:#fff; font-size:14px;
+  }
+  .cd-choice.correct{ background:#e2f6ea; border-color:var(--ok); color:#1e6b3e; font-weight:700; }
+  #cd-link{ color:var(--lav-dark); font-weight:700; }
   .edit-pager{ display:flex; align-items:center; justify-content:center; gap:12px; margin:10px 0 4px; }
   .edit-pager .btn{ width:auto; padding:8px 16px; font-size:14px; }
   .edit-pager .btn:disabled{ opacity:.4; cursor:default; }
@@ -250,6 +271,49 @@
       <p class="pool-note" id="pool-note"></p>
       <p class="audio-note">※音量注意<br>動画がメインのクイズなので、音声を聴きながらの方がより楽しめます</p>
       <button class="btn" id="btn-start">スタート</button>
+      <button class="btn sub" id="btn-collection">コレクション</button>
+    </div>
+  </section>
+
+  <!-- ===== コレクション画面 ===== -->
+  <section id="scr-collection" class="screen">
+    <div class="edit-card">
+      <h2>コレクション</h2>
+      <div id="collection-list-view">
+        <p class="guide" id="collection-progress"></p>
+        <div class="collection-grid" id="collection-grid"></div>
+        <div class="edit-actions">
+          <button class="btn sub" id="btn-collection-back">タイトルに戻る</button>
+        </div>
+      </div>
+      <div id="collection-detail-view" style="display:none;">
+        <p class="context-source" id="cd-source"></p>
+        <div class="context-sec" id="cd-context-wrap" style="display:none;">
+          <p class="context-title">これまでの流れ</p>
+          <p class="context-body" id="cd-context"></p>
+        </div>
+        <div class="context-sec" id="cd-text-wrap" style="display:none;">
+          <p class="context-title">セリフ</p>
+          <p class="speech" id="cd-text"></p>
+        </div>
+        <div class="context-sec">
+          <p class="context-title">選択肢</p>
+          <div id="cd-choices"></div>
+        </div>
+        <div class="context-sec" id="cd-videos-wrap" style="display:none;">
+          <p class="context-title">動画で振り返る</p>
+          <p class="guide">伏せ動画</p>
+          <video id="cd-video-c" controls playsinline preload="metadata" style="width:100%; border-radius:12px; background:#000;"></video>
+          <p class="guide">答えの動画</p>
+          <video id="cd-video-o" controls playsinline preload="metadata" style="width:100%; border-radius:12px; background:#000;"></video>
+        </div>
+        <p id="cd-link-wrap" style="display:none; text-align:center; margin:14px 0 4px;">
+          <a id="cd-link" href="#" target="_blank" rel="noopener">元の配信を見る</a>
+        </p>
+        <div class="edit-actions">
+          <button class="btn sub" id="btn-collection-list">一覧に戻る</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1161,7 +1225,7 @@ updatePoolNote();
    ゲーム本体
    ============================================================ */
 const $ = id => document.getElementById(id);
-const screens = { title: $('scr-title'), quiz: $('scr-quiz'), result: $('scr-result'), edit: $('scr-edit') };
+const screens = { title: $('scr-title'), quiz: $('scr-quiz'), result: $('scr-result'), edit: $('scr-edit'), collection: $('scr-collection') };
 const video = $('q-video');
 
 let gameQuestions = [];   // 今回の出題セット
@@ -1444,6 +1508,7 @@ function revealJudgment(){
   const correct = pickedIdx === shownAnswer;
   if (correct) score++;
   results[current] = correct;   /* 結果画面の一覧用に記録 */
+  if (correct) markUnlocked(q);   /* コレクション解放 */
   if (correct) playCorrectSound(); else playWrongSound();
 
   const buttons = $('choices').querySelectorAll('.choice');
@@ -1497,6 +1562,7 @@ function skipAnswer(){
   const correct = pickedIdx === shownAnswer;
   if (correct) score++;
   results[current] = correct;
+  if (correct) markUnlocked(gameQuestions[current]);   /* コレクション解放 */
   if (correct) playCorrectSound(); else playWrongSound();
   phase = 'judged';
   current++;
@@ -1731,7 +1797,7 @@ function collectForm(){
 /* ---------- イベント ---------- */
 $('btn-start').addEventListener('click', startGame);
 $('btn-again').addEventListener('click', startGame);
-$('btn-home').addEventListener('click', () => show('title'));
+$('btn-home').addEventListener('click', () => { updateCollectionLabel(); show('title'); });
 
 /* 結果をXに投稿：正解数・称号・#氷室うつろ 入りの投稿画面を開く */
 $('btn-share-x').addEventListener('click', () => {
@@ -1809,7 +1875,7 @@ $('title-chick').addEventListener('click', () => {
     openEditor();
   }
 });
-$('btn-edit-back').addEventListener('click', () => show('title'));
+$('btn-edit-back').addEventListener('click', () => { updateCollectionLabel(); show('title'); });
 $('btn-add-q').addEventListener('click', () => openForm(-1));
 $('btn-page-prev').addEventListener('click', () => { if (editPage > 0){ editPage--; renderEditList(); } });
 $('btn-page-next').addEventListener('click', () => {
@@ -1870,6 +1936,117 @@ $('btn-reset-pool').addEventListener('click', () => {
   closeForm();
   renderEditList();
 });
+
+/* ============================================================
+   コレクション（正解した問題の解放・振り返り）
+   解放状態は問題の識別キーで端末に保存する。キーは動画パス優先
+   （編集で本文が変わっても解放が消えないように）
+   ============================================================ */
+const LS_UNLOCK_KEY = 'utsuro_quiz_unlocked_v1';
+
+function questionKey(q){
+  return q.censored || q.original || ('text:' + (q.source || '') + '|' + (q.text || ''));
+}
+function loadUnlocked(){
+  try{
+    const raw = localStorage.getItem(LS_UNLOCK_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr.map(String) : []);
+  }catch(e){ return new Set(); }
+}
+let unlockedKeys = loadUnlocked();
+
+function markUnlocked(q){
+  const k = questionKey(q);
+  if (unlockedKeys.has(k)) return;
+  unlockedKeys.add(k);
+  try{ localStorage.setItem(LS_UNLOCK_KEY, JSON.stringify([...unlockedKeys])); }catch(e){ /* 保存できなくても続行 */ }
+}
+
+function updateCollectionLabel(){
+  const total = activePool.length;
+  const n = activePool.filter(q => unlockedKeys.has(questionKey(q))).length;
+  $('btn-collection').textContent = 'コレクション（解放済み ' + n + ' / ' + total + '）';
+}
+
+function openCollection(){
+  $('collection-detail-view').style.display = 'none';
+  $('collection-list-view').style.display = 'block';
+  renderCollectionGrid();
+  show('collection');
+}
+
+function renderCollectionGrid(){
+  const grid = $('collection-grid');
+  grid.innerHTML = '';
+  const total = activePool.length;
+  const n = activePool.filter(q => unlockedKeys.has(questionKey(q))).length;
+  $('collection-progress').textContent = '正解した問題がここに解放されます。解放済み ' + n + ' / ' + total + ' 問。解放済みの問題はタップで振り返れます。';
+  activePool.forEach((q, i) => {
+    const card = document.createElement('div');
+    if (unlockedKeys.has(questionKey(q))){
+      card.className = 'col-card';
+      const num = document.createElement('span');
+      num.className = 'col-num';
+      num.textContent = '問' + (i + 1);
+      const head = document.createElement('span');
+      head.className = 'col-head';
+      head.textContent = questionHeadline(q);
+      card.appendChild(num);
+      card.appendChild(head);
+      card.addEventListener('click', () => openCollectionDetail(i));
+    } else {
+      card.className = 'col-card locked';
+      card.textContent = '？？？';
+    }
+    grid.appendChild(card);
+  });
+}
+
+function openCollectionDetail(i){
+  const q = activePool[i];
+  if (!q || !unlockedKeys.has(questionKey(q))) return;
+  $('cd-source').textContent = '問' + (i + 1) + (q.source ? '：' + q.source : '');
+  if (q.context && q.context.trim()){
+    $('cd-context').textContent = q.context;
+    $('cd-context-wrap').style.display = 'block';
+  } else $('cd-context-wrap').style.display = 'none';
+  if (q.text && q.text.trim()){
+    renderBubble($('cd-text'), q.text, q.choices[q.answer]);
+    $('cd-text-wrap').style.display = 'block';
+  } else $('cd-text-wrap').style.display = 'none';
+  const box = $('cd-choices');
+  box.innerHTML = '';
+  q.choices.forEach((c, j) => {
+    const d = document.createElement('div');
+    d.className = 'cd-choice' + (j === q.answer ? ' correct' : '');
+    d.textContent = (j === q.answer ? '○ ' : '') + c;
+    box.appendChild(d);
+  });
+  if (q.censored || q.original){
+    if (q.censored) $('cd-video-c').src = q.censored;
+    if (q.original) $('cd-video-o').src = q.original;
+    $('cd-videos-wrap').style.display = 'block';
+  } else $('cd-videos-wrap').style.display = 'none';
+  if (q.link){
+    $('cd-link').href = q.link;
+    $('cd-link-wrap').style.display = 'block';
+  } else $('cd-link-wrap').style.display = 'none';
+  $('collection-list-view').style.display = 'none';
+  $('collection-detail-view').style.display = 'block';
+  window.scrollTo(0, 0);
+}
+
+function closeCollectionDetail(){
+  try{ $('cd-video-c').pause(); $('cd-video-o').pause(); }catch(e){ /* 止められなくても続行 */ }
+  $('collection-detail-view').style.display = 'none';
+  $('collection-list-view').style.display = 'block';
+}
+
+$('btn-collection').addEventListener('click', openCollection);
+$('btn-collection-back').addEventListener('click', () => { updateCollectionLabel(); show('title'); });
+$('btn-collection-list').addEventListener('click', closeCollectionDetail);
+updateCollectionLabel();
 
 /* タイトル画面に問題プール数を表示 */
 </script>
