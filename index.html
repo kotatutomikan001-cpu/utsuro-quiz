@@ -1580,6 +1580,9 @@ function skipAnswer(){
 /* 一覧の見出し：セリフの先頭を短く使う。無ければ出典、それも無ければ汎用表記 */
 function questionHeadline(q){
   let s = (q.text && q.text.trim()) ? q.text.trim() : (q.source || '');
+  /* コレクションや結果一覧では伏せた部分に正解の言葉を入れて表示する */
+  const ans = (q.choices && q.choices[q.answer]) || '';
+  if (ans) s = s.split('ピヨピヨ').join(ans);
   s = s.replace(/\s+/g, ' ');
   if (!s) s = '（問題）';
   return s.length > 26 ? s.slice(0, 26) + '…' : s;
