@@ -13,6 +13,15 @@
 <meta property="og:url" content="https://kotatutomikan001-cpu.github.io/utsuro-quiz/">
 <meta property="og:image" content="https://kotatutomikan001-cpu.github.io/utsuro-quiz/ogp.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<!-- ホーム画面に追加した時のアイコンと名前 -->
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="うつろクイズ">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#93cdf2">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-HPSGCDDL5C"></script>
 <script>
@@ -117,6 +126,7 @@
   .choice.dim{opacity:.45;}
   .choice:disabled{cursor:default;}
   .feedback{display:none; text-align:center; margin-top:16px;}
+  .feedback .fb-img{width:190px; max-width:62%; display:block; margin:0 auto 2px;}
   .feedback .mark{font-size:30px; font-weight:800;}
   .feedback .mark.ok{color:var(--ok);}
   .feedback .mark.ng{color:var(--ng);}
@@ -361,6 +371,7 @@
       </div>
       <div class="choices" id="choices"></div>
       <div class="feedback" id="feedback">
+        <img class="fb-img" id="fb-img" alt="">
         <div class="mark" id="fb-mark"></div>
         <p class="ans-text" id="fb-text"></p>
         <p class="source" id="fb-source"></p>
@@ -1226,6 +1237,8 @@ function updatePoolNote(){
   el.textContent = '現在' + total + '問からランダムで' + n + '問出題されます';
 }
 updatePoolNote();
+/* 判定イラストを先読みしておく（判定時に遅れて出ないように） */
+['judge_maru.jpg', 'judge_batsu.jpg'].forEach(src => { const i = new Image(); i.src = src; });
 
 
 /* ============================================================
@@ -1529,6 +1542,7 @@ function revealJudgment(){
   $('q-progress').style.width = ((current + 1) / gameQuestions.length * 100) + '%';
 
   const fb = $('feedback');
+  $('fb-img').src = correct ? 'judge_maru.jpg' : 'judge_batsu.jpg';
   $('fb-mark').textContent = correct ? '正解！' : '残念…';
   $('fb-mark').className = 'mark ' + (correct ? 'ok' : 'ng');
   $('fb-text').textContent = '正解は「' + shownChoices[shownAnswer] + '」でした';
