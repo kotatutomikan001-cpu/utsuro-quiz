@@ -1328,6 +1328,7 @@ const TITLES = [
    無ければ内蔵 QUESTIONS を使います。
    ============================================================ */
 const LS_KEY = 'utsuro_quiz_questions_v1';
+const LS_KNOWN_KEY = 'utsuro_quiz_known_builtin_v1';
 
 function sanitizeQuestion(q){
   if (!q || typeof q !== 'object') return null;
@@ -1351,15 +1352,53 @@ function sanitizeQuestion(q){
   };
 }
 
+function questionKey(q){
+  return q.censored || q.original || (q.text + '|' + q.source);
+}
+function questionNumber(q){
+  const m = /q(\d+)_/.exec(q.censored || q.original || '');
+  return m ? parseInt(m[1], 10) : 0;
+}
+
 function loadPool(){
+  const builtin = QUESTIONS.map(sanitizeQuestion).filter(Boolean);
   try{
     const raw = localStorage.getItem(LS_KEY);
     if (raw){
       const data = JSON.parse(raw);
-      if (Array.isArray(data)) return data.map(sanitizeQuestion).filter(Boolean);
+      if (Array.isArray(data)){
+        const saved = data.map(sanitizeQuestion).filter(Boolean);
+        /* 保存済みプールに、後から追加された内蔵問題を自動で足す。
+           これで問題が増えても「初期状態に戻す」は不要になる。
+           既知キーに無い内蔵問題だけを足すので、編集画面で削除した
+           問題が復活することはない。既知キーがまだ無い端末では、
+           保存済みの最大番号以下は既知として扱う（昔削除した問題を
+           復活させないため）。 */
+        let known = null;
+        try{
+          const k = JSON.parse(localStorage.getItem(LS_KNOWN_KEY) || 'null');
+          if (Array.isArray(k)) known = new Set(k);
+        }catch(e){ /* 壊れていたら下の初期化に任せる */ }
+        if (!known){
+          const maxSaved = saved.reduce((m, q) => Math.max(m, questionNumber(q)), 0);
+          known = new Set(builtin.filter(q => questionNumber(q) <= maxSaved).map(questionKey));
+        }
+        const have = new Set(saved.map(questionKey));
+        builtin.forEach(q => {
+          const key = questionKey(q);
+          if (!have.has(key) && !known.has(key)) saved.push(q);
+        });
+        try{
+          localStorage.setItem(LS_KNOWN_KEY, JSON.stringify(builtin.map(questionKey)));
+        }catch(e){ /* 保存できなくても続行 */ }
+        return saved;
+      }
     }
   }catch(e){ /* 読めなければ内蔵データにフォールバック */ }
-  return QUESTIONS.map(sanitizeQuestion).filter(Boolean);
+  try{
+    localStorage.setItem(LS_KNOWN_KEY, JSON.stringify(builtin.map(questionKey)));
+  }catch(e){ /* 保存できなくても続行 */ }
+  return builtin;
 }
 
 function persistPool(){
@@ -2080,6 +2119,7 @@ $('import-file').addEventListener('change', e => {
       const data = JSON.parse(r.result);
       if (!Array.isArray(data)) throw new Error('not an array');
       activePool = data.map(sanitizeQuestion).filter(Boolean);
+      try{ localStorage.removeItem(LS_KNOWN_KEY); }catch(e){}
       editPage = 0;
       persistPool();
       closeForm();
@@ -2094,7 +2134,7 @@ $('import-file').addEventListener('change', e => {
 });
 $('btn-reset-pool').addEventListener('click', () => {
   if (!confirm('編集した問題を消して、初期状態に戻しますか？')) return;
-  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_KNOWN_KEY); }catch(e){}
   activePool = QUESTIONS.map(sanitizeQuestion).filter(Boolean);
   editPage = 0;
   closeForm();
